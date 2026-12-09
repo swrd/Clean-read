@@ -1,0 +1,19 @@
+HTTP/1.1 200 OK
+Date: Mon, 23 Nov 2026 14:18:16 GMT
+Content-Type: text/html; charset=utf-8
+Transfer-Encoding: chunked
+Connection: keep-alive
+Server: cloudflare
+content-disposition: inline; filename="index.html"
+Nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+last-modified: Mon, 23 Nov 2026 07:52:03 GMT
+content-security-policy: frame-ancestors 'self'
+x-frame-options: SAMEORIGIN
+via: 1.1 google
+alt-svc: h3=":443"; ma=86400
+cf-cache-status: DYNAMIC
+Strict-Transport-Security: max-age=0; includeSubDomains
+Report-To: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=dSiYGpMa0T%2FchkQN8DmZB0jV99LcRC57Xxg7rw8ztDXy3nsqSeoFIHap2ynvVqnrsfvN3GTISVeFDdkD6Ljro5%2Fsem%2FW4YzAdzZrEHyxB0NW9JkVz31kF7Wkj%2F04My31Uzj5EgMAN0uEpA%3D%3D"}]}
+Content-Encoding: zstd
+CF-RAY: a5f0cd5f4aff935d-SEA
+

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tuning autovacuum for large tables - Example DB Blog</title>
+<!-- 合成 harness：Elementor Pro 主题构建器单篇模板（新版 container 布局），文章本身用旧版
+     section > column > widget-wrap > widget > widget-container 布局搭建（Pro 的
+     theme-post-content 组件渲染 Elementor 文章时即此嵌套）。标记约定：
+       BODY-* / WIDTH-* / 标题 / 元信息 / 目录 / 题图 / 代码块 —— 正文，净化后必须可见
+       NOISE-*                                               —— 站点组件，净化后必须隐藏
+     由 tests/elementor_regress.py 断言。 -->
+<script>window.chrome={runtime:{onMessage:{addListener(fn){window.__crListener=fn;}}}};window.__crToggle=function(){window.__crListener({type:"CLEAN_READ_TOGGLE"},null,function(){});};</script>
+<link rel="stylesheet" href="../styles/clean.css">
+<link rel="stylesheet" href="../styles/content.css">
+<link rel="stylesheet" href="../styles/highlight-github.css">
+<script src="../lib/readability.js"></script>
+<script src="../lib/highlight.min.js"></script>
+<script src="../content.js"></script>
+<style>
+  body { margin: 0; font-family: sans-serif; }
+  .e-con-inner { max-width: 1140px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+  .elementor-location-header .e-con { display: flex; justify-content: space-between; padding: 12px 24px; background: #0b1f3a; }
+  .elementor-location-header a { color: #fff; }
+  .elementor-nav-menu--main ul { display: flex; gap: 16px; list-style: none; margin: 0; }
+  .elementor-widget__width-initial { width: 70%; }
+  .elementor-share-btn { display: inline-block; padding: 6px 12px; background: #3b5998; color: #fff; }
+  .elementor-cta { padding: 24px; background: #f0f4ff; }
+  .elementor-location-footer { padding: 24px; background: #0b1f3a; color: #fff; }
+</style>
+</head>
+<body class="post-template-default single single-post postid-321 elementor-default elementor-kit-5">
+
+<header data-elementor-type="header" data-elementor-id="10" class="elementor elementor-10 elementor-location-header">
+  <div class="elementor-element elementor-element-a1 e-con e-parent" data-element_type="container">
+    <div class="elementor-element elementor-element-a2 elementor-widget elementor-widget-theme-site-logo elementor-widget-image" data-widget_type="theme-site-logo.default">
+      <a href="#">NOISE-LOGO Example DB</a>
+    </div>
+    <div class="elementor-element elementor-element-a3 elementor-widget elementor-widget-nav-menu" data-widget_type="nav-menu.default">
+      <nav class="elementor-nav-menu--main"><ul><li><a href="#">NOISE-MENU Home</a></li><li><a href="#">Blog</a></li><li><a href="#">Services</a></li></ul></nav>
+    </div>
+  </div>
+</header>
+
+<div data-elementor-type="single-post" data-elementor-id="200" class="elementor elementor-200 elementor-location-single post-321 post type-post status-publish format-standard">
+  <div class="elementor-element elementor-element-b1 e-con-boxed e-con e-parent" data-element_type="container">
+    <div class="e-con-inner">
+
+      <div class="elementor-element elementor-element-b2 elementor-widget elementor-widget-theme-post-title elementor-page-title elementor-widget-heading" data-widget_type="theme-post-title.default">
+        <h1 class="elementor-heading-title elementor-size-default">Tuning autovacuum for large tables</h1>
+      </div>
+
+      <div class="elementor-element elementor-element-b3 elementor-widget elementor-widget-post-info" data-widget_type="post-info.default">
+        <ul class="elementor-inline-items elementor-icon-list-items elementor-post-info">
+          <li class="elementor-icon-list-item">META-DATE March 3, 2026</li>
+          <li class="elementor-icon-list-item">By Jane Doe</li>
+        </ul>
+      </div>
+
+      <div class="elementor-element elementor-element-b4 elementor-widget elementor-widget-theme-post-featured-image elementor-widget-image" data-widget_type="theme-post-featured-image.default">
+        <img src="../icons/icon128.png" width="128" height="128" alt="featured" class="attachment-large size-large">
+      </div>
+
+      <div class="elementor-element elementor-element-b5 elementor-widget elementor-widget-table-of-contents" data-widget_type="table-of-contents.default">
+        <div class="elementor-toc__header"><h4 class="elementor-toc__header-title">TOC-TITLE Table of Contents</h4></div>
+        <div class="elementor-toc__body"><ul class="elementor-toc__list-wrapper"><li><a href="#why">Why defaults fail</a></li><li><a href="#how">How to tune</a></li></ul></div>
+      </div>
+
+      <div class="elementor-element elementor-element-b6 elementor-widget elementor-widget-theme-post-content" data-widget_type="theme-post-content.default">
+        <div class="elementor-widget-container">
+          <div data-elementor-type="wp-post" data-elementor-id="321" class="elementor elementor-321">
+            <section class="elementor-section elementor-top-section elementor-element elementor-element-c1 elementor-section-boxed" data-element_type="section">
+              <div class="elementor-container elementor-column-gap-default">
+                <div class="elementor-column elementor-col-100 elementor-top-column elementor-element elementor-element-c2" data-element_type="column">
+                  <div class="elementor-widget-wrap elementor-element-populated">
+                    <div class="elementor-element elementor-element-c3 elementor-widget elementor-widget-text-editor" data-widget_type="text-editor.default">
+                      <div class="elementor-widget-container">
+                        <p>BODY-P1 Autovacuum keeps PostgreSQL tables healthy by removing dead tuples and refreshing planner statistics, but its default thresholds were designed for small and medium tables. On a table with hundreds of millions of rows, the default scale factor lets dead tuples pile up for hours before a vacuum is triggered, which bloats indexes and slows every query that touches them.</p>
+                        <h2 id="why">Why defaults fail</h2>
+                        <p>BODY-P2 The trigger condition is a fixed threshold plus a fraction of the table size. With autovacuum_vacuum_scale_factor at its default of 0.2, a billion-row table needs two hundred million dead tuples before autovacuum wakes up. By then the cleanup takes so long that it competes with daytime traffic and often gets cancelled by conflicting locks.</p>
+                      </div>
+                    </div>
+                    <div class="elementor-element elementor-element-c4 elementor-widget elementor-widget-code-highlight" data-widget_type="code-highlight.default">
+                      <div class="elementor-widget-container">
+                        <pre><code class="language-sql">ALTER TABLE events SET (autovacuum_vacuum_scale_factor = 0.01);
+ALTER TABLE events SET (autovacuum_vacuum_cost_limit = 2000);</code></pre>
+                      </div>
+                    </div>
+                    <div class="elementor-element elementor-element-c5 elementor-widget elementor-widget-text-editor" data-widget_type="text-editor.default">
+                      <div class="elementor-widget-container">
+                        <h2 id="how">How to tune</h2>
+                        <p>BODY-P3 Lower the scale factor per table instead of globally, raise the cost limit so each run finishes quickly, and watch pg_stat_user_tables for the last autovacuum time. Tables that still fall behind usually need more autovacuum workers or a dedicated maintenance window for a manual VACUUM with a higher maintenance_work_mem.</p>
+                      </div>
+                    </div>
+                    <div class="elementor-element elementor-element-c6 elementor-widget elementor-widget-image" data-widget_type="image.default">
+                      <div class="elementor-widget-container"><img src="../icons/icon48.png" width="48" height="48" alt="body-figure"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <div class="elementor-element elementor-element-b7 elementor-widget__width-initial elementor-widget-mobile__width-inherit elementor-widget elementor-widget-text-editor" data-widget_type="text-editor.default">
+        <p>WIDTH-WIDGET Benchmarks in this post were run on PostgreSQL 17 with 16 vCPUs and NVMe storage; your numbers will differ with hardware and workload.</p>
+      </div>
+
+      <div class="elementor-element elementor-element-b8 elementor-widget elementor-widget-call-to-action" data-widget_type="call-to-action.default">
+        <div class="elementor-cta"><h3 class="elementor-cta__title">NOISE-CTA Need help with PostgreSQL?</h3><a class="elementor-cta__button" href="#">Contact us</a></div>
+      </div>
+
+      <div class="elementor-element elementor-element-b9 elementor-widget elementor-widget-share-buttons" data-widget_type="share-buttons.default">
+        <div class="elementor-grid"><div class="elementor-share-btn"><span>NOISE-SHARE Facebook</span></div><div class="elementor-share-btn"><span>LinkedIn</span></div></div>
+      </div>
+
+      <div class="elementor-element elementor-element-b10 elementor-widget elementor-widget-author-box" data-widget_type="author-box.default">
+        <div class="elementor-author-box"><h4 class="elementor-author-box__name">NOISE-AUTHOR Jane Doe</h4><p class="elementor-author-box__bio">Jane is a PostgreSQL DBA.</p></div>
+      </div>
+
+      <div class="elementor-element elementor-element-b11 elementor-widget elementor-widget-post-navigation" data-widget_type="post-navigation.default">
+        <div class="elementor-post-navigation"><a href="#">NOISE-NAV Previous: Indexing basics</a> <a href="#">Next: Partitioning</a></div>
+      </div>
+
+      <div class="elementor-element elementor-element-b12 elementor-widget elementor-widget-posts" data-widget_type="posts.classic">
+        <h3>NOISE-RELATED Related posts</h3>
+        <div class="elementor-posts-container"><div class="elementor-post"><h3>Other post A</h3></div><div class="elementor-post"><h3>Other post B</h3></div></div>
+      </div>
+
+      <div class="elementor-element elementor-element-b13 elementor-widget elementor-widget-form" data-widget_type="form.default">
+        <form class="elementor-form"><label>NOISE-FORM Get new posts by email</label> <input type="email"> <button type="button">Send</button></form>
+      </div>
+
+      <div class="elementor-element elementor-element-b14 elementor-widget elementor-widget-wp-widget-recent-posts" data-widget_type="wp-widget-recent-posts.default">
+        <h5>NOISE-WPWIDGET Recent Posts</h5><ul><li><a href="#">Post 1</a></li></ul>
+      </div>
+
+      <div class="elementor-element elementor-element-b15 elementor-widget elementor-widget-post-comments" data-widget_type="post-comments.theme_comments">
+        <div id="comments" class="comments-area"><h3>NOISE-COMMENTS 2 comments</h3><p>Great post!</p></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<footer data-elementor-type="footer" data-elementor-id="20" class="elementor elementor-20 elementor-location-footer">
+  <p>NOISE-FOOTER © Example DB</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>MD Export Test</title>
+<script>window.chrome={runtime:{onMessage:{addListener(fn){window.__crListener=fn;}}}};window.__crToggle=function(){window.__crListener({type:"CLEAN_READ_TOGGLE"},null,function(){});};</script>
+<link rel="stylesheet" href="../styles/clean.css">
+<link rel="stylesheet" href="../styles/content.css">
+<link rel="stylesheet" href="../styles/highlight-github.css">
+<script src="../lib/readability.js"></script>
+<script src="../lib/highlight.min.js"></script>
+<script src="../content.js"></script>
+</head><body>
+<nav>站点导航(应被剪掉)</nav>
+<main><article>
+<h1>导出测试文章</h1>
+<p>段落带<strong>粗体</strong>、<em>斜体</em>、<code>行内码</code>、<a href="/rel/link">相对链接</a>与<a href="https://example.com/page" title="t">外链</a>。</p>
+<p>删除线<del>废弃</del>、换行测试:<br>第二行。</p>
+<h2>代码与表格</h2>
+<pre><code class="language-python">def hello():
+    print("world")</code></pre>
+<div class="code-card"><div style="white-space:pre-wrap"><code style="white-space:pre">SELECT 1;
+SELECT 2;</code></div></div>
+<table><thead><tr><th>模式</th><th>位掩码</th></tr></thead>
+<tbody><tr><td>FOR UPDATE</td><td>0x0100</td></tr><tr><td>FOR SHARE</td><td>0x0200</td></tr></tbody></table>
+<h2>列表</h2>
+<ol><li>第一项<ul><li>嵌套项 a</li><li>嵌套项 b</li></ul></li><li>第二项(带 <a href="#x">链接</a>)</li></ol>
+<blockquote><p>引用块第一段</p><p>第二段</p></blockquote>
+<ul><li>空列表后面的水平线</li></ul>
+<hr>
+<figure><img src="/img/pic.png" alt="示意图"><figcaption>图注文字</figcaption></figure>
+<details><summary>折叠问答</summary><p>答案内容。</p></details>
+<p style="display:none">隐藏段落不应导出</p>
+</article></main>
+<aside>侧栏(应被剪掉)</aside>
+</body></html>

@@ -1,0 +1,508 @@
+{
+  "root": "div#__clean_read_root__.post-content-wrapper.MuiBox-root.css-0",
+  "rootTextLen": 20988,
+  "sectionHtml": "<h2><b>A cold tier you can write to (yes, really)</b></h2>\n<p>This is the feature people ask about first, and not one you come across often, especially with transparent Postgres access. What's the use case? Say your auditors are certifying old data and need to put a check mark against the rows they've signed off. Or a GDPR data erasure request comes in, and the data to be deleted has to be eradicated from everywhere, including your backups. Usually that means going back into files that are months or years old and performing a dump and restore: rehydrate the database with the row missing, move the data to the cold tier again, then take a fresh backup that doesn't contain the row. This is too complicated. Why not just send the statement directly to the Iceberg tier?</p>\n<pre class=\"language-pgsql\" tabindex=\"0\" data-clean-read-dark=\"1\" style=\"background-color: rgb(39, 40, 34) !important; color: rgb(248, 248, 242) !important; border-color: rgb(48, 54, 61) !important;\" data-clean-read-enhanced=\"1\"><code class=\"language-pgsql\" style=\"font-size: inherit !important; line-height: inherit !important;\">DELETE FROM transactions WHERE customer_id = 90210;</code><button class=\"__clean-read-copy-btn__\" type=\"button\" aria-label=\"复制代码\">复制</button></pre>\n<p>It's a simple <code>DELETE FROM</code>, or <code>UPDATE</code>, totally transparent, and it works as if the data were in the live Postgres table. <code>MERGE</code> is supported too, on Postgres 17 and later, and <code>COPY ... FROM</code> loads rows through the view.</p>",
+  "blocks": [
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "I'm excited to announce release 1.0.0 of ColdFront: transpar"
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "I started building ColdFront because I wanted to move cold d"
+    },
+    {
+      "tag": "h2",
+      "vis": true,
+      "text": "Why build this?"
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "Cold data tends to sit on expensive storage. By cold data, w"
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "So why not move the part of the database that doesn't need t"
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "This is where I found myself a few months back. If you wante"
+    },
+    {
+      "tag": "h2",
+      "vis": true,
+      "text": "Design philosophy: KISS / UNIX"
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "The design philosophy is very much the UNIX philosophy, plus"
+    },
+    {
+      "tag": "li",
+      "vis": true,
+      "text": "PostgreSQL, of course: your tables, your queries. ColdFront "
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "PostgreSQL, of course: your tables, your queries. ColdFront "
+    },
+    {
+      "tag": "li",
+      "vis": true,
+      "text": "pg_duckdb is the extension that embeds the DuckDB analytics "
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "pg_duckdb is the extension that embeds the DuckDB analytics "
+    },
+    {
+      "tag": "li",
+      "vis": true,
+      "text": "Lakekeeper is our preferred open source Iceberg catalog, kee"
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "Lakekeeper is our preferred open source Iceberg catalog, kee"
+    },
+    {
+      "tag": "li",
+      "vis": true,
+      "text": "Any object store holds the cold data: S3, GCS, Azure, or any"
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "Any object store holds the cold data: S3, GCS, Azure, or any"
+    },
+    {
+      "tag": "li",
+      "vis": true,
+      "text": "ColdFront orchestrates all of this."
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "ColdFront orchestrates all of this."
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "Why orchestrate? Because what we want is transparency: it sh"
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "One caveat: most of the projects working in this area now de"
+    },
+    {
+      "tag": "h2",
+      "vis": true,
+      "text": "How does it work?"
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "Nothing in your application needs to change; that's what tra"
+    },
+    {
+      "tag": "pre",
+      "vis": true,
+      "text": "-- One table name. Recent rows are in a Postgres partition;\n"
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "The hot tier is native Postgres range partitions, as you wou"
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "The engine reading the cold tier is DuckDB, which was built "
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "Then there's another small component, the archiver, which yo"
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "Archiving runs against a live table. The archiver first inst"
+    },
+    {
+      "tag": "h3",
+      "vis": true,
+      "text": "Two modes, one SQL interface"
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "Tiered mode we've covered: recent rows live in Postgres, old"
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "Decoupled mode is what makes the distributed story compellin"
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "Both modes coexist in one database, chosen per table at crea"
+    },
+    {
+      "tag": "h2",
+      "vis": true,
+      "text": "A cold tier you can write to (yes, really)"
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "This is the feature people ask about first, and not one you "
+    },
+    {
+      "tag": "pre",
+      "vis": true,
+      "text": "DELETE FROM transactions WHERE customer_id = 90210;复制"
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "It's a simple DELETE FROM, or UPDATE, totally transparent, a"
+    },
+    {
+      "tag": "h2",
+      "vis": true,
+      "text": "Iceberg tables you already have"
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "ColdFront doesn't have to be the one that created the table."
+    },
+    {
+      "tag": "pre",
+      "vis": true,
+      "text": "SELECT coldfront.adopt_iceberg_table('public', 'orders', 'la"
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "The schema comes from the catalog (columns with types Postgr"
+    },
+    {
+      "tag": "h2",
+      "vis": true,
+      "text": "Inside the extension"
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "The ColdFront extension does most of its work in one C hook "
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "For a registered table, DML on the view becomes one duckdb.r"
+    },
+    {
+      "tag": "h2",
+      "vis": true,
+      "text": "The hard part: multi-writer correctness"
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "This is the part most tiering discussions skip. With multipl"
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "This is a distributed mutual exclusion problem, and it was s"
+    },
+    {
+      "tag": "li",
+      "vis": true,
+      "text": "Every write destined for the cold tier takes a claim on the "
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "Every write destined for the cold tier takes a claim on the "
+    },
+    {
+      "tag": "li",
+      "vis": true,
+      "text": "Claims and acknowledgements are just rows, replicated to all"
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "Claims and acknowledgements are just rows, replicated to all"
+    },
+    {
+      "tag": "li",
+      "vis": true,
+      "text": "When your ticket is the lowest, you commit, but only if ever"
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "When your ticket is the lowest, you commit, but only if ever"
+    },
+    {
+      "tag": "li",
+      "vis": true,
+      "text": "A peer with a lower ticket than yours acknowledges after its"
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "A peer with a lower ticket than yours acknowledges after its"
+    },
+    {
+      "tag": "li",
+      "vis": true,
+      "text": "A dead peer is handled by a liveness check that keeps the ba"
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "A dead peer is handled by a liveness check that keeps the ba"
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "While you hold the claim, nobody else can commit. So there's"
+    },
+    {
+      "tag": "h3",
+      "vis": true,
+      "text": "The DuckDB patch: async Parquet upload"
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "There's one more thing to think about: uploading a Parquet f"
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "An UPDATE, DELETE or MERGE still takes the ticket first, bec"
+    },
+    {
+      "tag": "h2",
+      "vis": true,
+      "text": "Trust nothing: verify with TLA+"
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "Our approach here was to trust nothing, because distributed "
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "To make sure the safety properties actually have teeth, we a"
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "It felt fitting that TLA+ is Lamport's work as well: his clo"
+    },
+    {
+      "tag": "h2",
+      "vis": true,
+      "text": "Vector search on cold data"
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "I'm a bit proud of this one. If you're familiar with the IVF"
+    },
+    {
+      "tag": "li",
+      "vis": true,
+      "text": "pgvector columns are just numbers, so they tier like any oth"
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "pgvector columns are just numbers, so they tier like any oth"
+    },
+    {
+      "tag": "li",
+      "vis": true,
+      "text": "The centroids of the vector clusters go in a tiny Postgres t"
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "The centroids of the vector clusters go in a tiny Postgres t"
+    },
+    {
+      "tag": "li",
+      "vis": true,
+      "text": "Each row written to Parquet is assigned to a cluster, and th"
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "Each row written to Parquet is assigned to a cluster, and th"
+    },
+    {
+      "tag": "li",
+      "vis": true,
+      "text": "The row groups in the Parquet files effectively act as inver"
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "The row groups in the Parquet files effectively act as inver"
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "A probe is just a WHERE clause. With 1000 clusters and the n"
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "If your data diverges significantly and recall drops, you ju"
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "This is very much in the spirit of the rest of ColdFront: no"
+    },
+    {
+      "tag": "h2",
+      "vis": true,
+      "text": "A few practical questions"
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "A few questions that came up during our release webinar Q&A:"
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "What happens when the object store or the catalog has a bad "
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "What about major version upgrades? Same as a normal Postgres"
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "Isn't the UNION expensive? The planner handles it quite effi"
+    },
+    {
+      "tag": "h2",
+      "vis": true,
+      "text": "What building it taught us"
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "Wiring together existing engines beats building your own, bu"
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "Test-driven development from the start was worth it. All of "
+    },
+    {
+      "tag": "h2",
+      "vis": true,
+      "text": "What's next?"
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "It's a first release, and there's a list of things still to "
+    },
+    {
+      "tag": "li",
+      "vis": true,
+      "text": "Read and write performance, always. There are some numbers a"
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "Read and write performance, always. There are some numbers a"
+    },
+    {
+      "tag": "li",
+      "vis": true,
+      "text": "Smarter ways to tier the data and partition it. Right now Co"
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "Smarter ways to tier the data and partition it. Right now Co"
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "ColdFront is open source under the PostgreSQL Licence. The d"
+    },
+    {
+      "tag": "li",
+      "vis": true,
+      "text": "Documentation: docs.pgedge.com/coldfront"
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "Documentation: docs.pgedge.com/coldfront"
+    },
+    {
+      "tag": "li",
+      "vis": true,
+      "text": "Code: github.com/pgEdge/coldfront"
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "Code: github.com/pgEdge/coldfront"
+    },
+    {
+      "tag": "li",
+      "vis": true,
+      "text": "Webinar: youtube.com/watch?v=rChqlAShGVg"
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "Webinar: youtube.com/watch?v=rChqlAShGVg"
+    },
+    {
+      "tag": "li",
+      "vis": true,
+      "text": "Walkthrough video: youtube.com/watch?v=FKzi-lbcVi4 Feedback "
+    },
+    {
+      "tag": "p",
+      "vis": true,
+      "text": "Walkthrough video: youtube.com/watch?v=FKzi-lbcVi4 Feedback "
+    }
+  ],
+  "hiddenTopLevel": [
+    {
+      "node": "div.post-nav.MuiBox-root.css-0",
+      "textLen": 11
+    }
+  ]
+}

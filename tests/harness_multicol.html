@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>多列对比：作者双列布局不应被放开 - 净化阅读测试</title>
+<!-- 模拟 Bootstrap 栅格：.row flex + .col 百分比列 -->
+<style>
+  body { margin: 0; font-family: sans-serif; }
+  .row { display: flex; flex-wrap: wrap; margin: 0 -12px; }
+  .col-lg-8 { flex: 0 0 66.6667%; width: 66.6667%; padding: 0 12px; box-sizing: border-box; }
+  .col-lg-3 { flex: 0 0 25%; width: 25%; padding: 0 12px; box-sizing: border-box; }
+  main { padding: 20px; }
+  .card { background: #eef; border: 1px solid #99f; padding: 12px; margin-bottom: 12px; }
+</style>
+</head>
+<body>
+<nav style="background:#333;color:#fff;padding:10px">站点导航（应被隐藏）</nav>
+<main id="main">
+  <h1>作者双列布局测试</h1>
+  <div class="row">
+    <div class="col-lg-8">
+      <p>这是左侧主列。这一段有足够的文字用于打分算法识别正文容器。作者在这里写了很长的正文，
+      用来模拟真实博客文章的文字密度，确保净化阅读的打分算法能够正确找到正文根元素，
+      并且在净化之后仍然保留这些内容。文字还需要再多一些，
+      以便超过打分算法要求的最小文字量阈值，这样测试才能有效进行下去。</p>
+      <p>继续补充正文内容。多列布局中，右侧的卡片列是作者有意排版的组成部分，
+      净化阅读不应该把右侧列放开宽度或错误隐藏，也不应该把左列的百分比宽度放开，
+      因为它们是同一行里的两个可见列，属于作者意图。</p>
+      <div class="row">
+        <div class="col-lg-3"><div class="card">对比卡 A</div></div>
+        <div class="col-lg-3"><div class="card">对比卡 B</div></div>
+        <div class="col-lg-3"><div class="card">对比卡 C</div></div>
+        <div class="col-lg-3"><div class="card">对比卡 D</div></div>
+      </div>
+    </div>
+    <div class="col-lg-3">
+      <div class="card">作者侧栏卡片 1：这是作者有意的侧栏内容。</div>
+      <div class="card">作者侧栏卡片 2：同样有可见文字。</div>
+    </div>
+  </div>
+</main>
+<footer style="background:#eee;padding:10px">页脚（应被隐藏）</footer>
+</body>
+</html>

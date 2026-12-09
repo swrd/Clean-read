@@ -1,0 +1,110 @@
+{
+  "theme": "light",
+  "root": "article#__clean_read_root__.region.wrapper.flow",
+  "rootChain": [
+    "article#__clean_read_root__.region.wrapper.flow",
+    "main#main"
+  ],
+  "rootContainsH1": true,
+  "h1Visible": true,
+  "rootTextLen": 7122,
+  "blocks": {
+    "p": {
+      "total": 16,
+      "visible": 16
+    },
+    "h2": {
+      "total": 4,
+      "visible": 4
+    },
+    "h3": {
+      "total": 2,
+      "visible": 2
+    },
+    "pre": {
+      "total": 0,
+      "visible": 0
+    },
+    "li": {
+      "total": 14,
+      "visible": 5
+    },
+    "table": {
+      "total": 0,
+      "visible": 0
+    },
+    "img": {
+      "total": 2,
+      "visible": 1
+    },
+    "a": {
+      "total": 35,
+      "visible": 22
+    }
+  },
+  "hiddenTopLevel": [
+    {
+      "node": "aside.cluster",
+      "textLen": 117
+    },
+    {
+      "node": "footer.grid.flow.|.flow-space-2xl",
+      "textLen": 31
+    },
+    {
+      "node": "nav.breadcrumb",
+      "textLen": 8
+    }
+  ],
+  "contrast": {
+    "h1": {
+      "sel": "h1",
+      "node": "h1",
+      "visible": true,
+      "color": "rgb(31, 35, 40)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "fs": "34.2px"
+    },
+    "h2": {
+      "sel": "h2",
+      "node": "h2#arriving-at-pgconfeu",
+      "visible": true,
+      "color": "rgb(31, 35, 40)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "fs": "27px"
+    },
+    "p": {
+      "sel": "p",
+      "node": "p",
+      "visible": true,
+      "color": "rgb(36, 41, 47)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "fs": "18px"
+    },
+    "a": {
+      "sel": "a",
+      "node": "a",
+      "visible": false,
+      "color": "rgb(9, 105, 218)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "fs": "17px"
+    },
+    "strong": {
+      "sel": "strong",
+      "node": "strong",
+      "visible": true,
+      "color": "rgb(31, 35, 40)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "fs": "18px"
+    },
+    "code": {
+      "sel": "code",
+      "node": "code",
+      "visible": true,
+      "color": "rgb(31, 35, 40)",
+      "bg": "rgba(175, 184, 193, 0.2)",
+      "fs": "15.84px"
+    }
+  },
+  "sidebarHidden": false
+}

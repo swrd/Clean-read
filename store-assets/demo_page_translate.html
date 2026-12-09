@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>5 Life-saving Git Commands: Recover from Deleted Branches & Bad Commits - DevHub</title>
+<!-- 商店截图用：英文技术文章 + 模拟中文译文（双语对照主打截图）
+     chrome.runtime.sendMessage 桩：按原文映射返回地道中文译文 -->
+<script>
+window.chrome = { runtime: {
+  onMessage: { addListener(fn) { window.__crListener = fn; window.__crToggle = function(){ fn({type:"CLEAN_READ_TOGGLE"}, null, function(){}); }; } },
+  sendMessage(msg, cb) {
+    if (msg && msg.type === "CLEAN_READ_TRANSLATE") {
+      const ZH = {
+        "5 Life-saving Git Commands: Recover from Deleted Branches & Bad Commits":
+          "5 条救命 Git 命令：误删分支、错误提交都不怕",
+        "1. Undo the last commit: git reset --soft":
+          "1. 撤销上一次提交：git reset --soft",
+        "2. Recover a deleted branch: git reflog":
+          "2. 找回误删的分支：git reflog",
+        "3. Park your work for hotfixes: git stash":
+          "3. 把当前改动暂存去救火：git stash",
+        "4. Pick a single commit: git cherry-pick":
+          "4. 挑选单个提交：git cherry-pick",
+        "5. The ultimate undo: git revert":
+          "5. 终极后悔药：git revert",
+        "Every Git user has had that heart-stopping moment: you type git reset --hard and half a second later remember there was uncommitted code in there, or you git branch -D a branch that was never merged. The good news is: in Git, almost nothing is ever truly lost. Here are 5 commands worth memorizing.":
+          "每个用 Git 的人都经历过心跳骤停的瞬间：git reset --hard 敲下去半秒后才想起里面还有没提交的代码，或者把没合并的分支 git branch -D 掉了。好消息是：在 Git 里，几乎没有什么是真正丢失的。下面这 5 条命令，建议背下来。",
+        "Wrote a wrong commit message, forgot to add a file, and just want to undo the last commit while keeping the changes?":
+          "提交信息写错、漏加了文件，只想撤销上一次提交、同时保留改动？",
+        "If a branch was deleted by mistake, don't panic — reflog records every single move HEAD has ever made:":
+          "分支被误删不要慌——reflog 记录着 HEAD 的每一次移动：",
+        "Your production is down and you need to switch branches right now, but your current work is half-done:":
+          "线上炸了要立刻切分支救火，但手头的活只写了一半：",
+        "Want to bring just one commit from another branch over, without merging the whole branch?":
+          "只想把另一个分支上的某一个提交拿过来，而不合并整个分支？",
+        "For commits already pushed to the remote, don't rewind with reset (it rewrites history). Use revert to create a “reverse commit” instead:":
+          "已经推送到远端的提交，不要用 reset 回退（会改写历史），用 revert 生成一个「反向提交」：",
+        "Bookmark this article — one of these will save you someday.":
+          "建议把本文加入书签——总有一天会用上其中一条。"
+      };
+      setTimeout(() => {
+        cb({ ok: true, translations: msg.texts.map((t) => ZH[t] || ("【示例译文】" + t.slice(0, 30))) });
+      }, 150);
+      return;
+    }
+    setTimeout(() => cb({ ok: false, error: "unknown" }), 0);
+  }
+} };
+</script>
+<link rel="stylesheet" href="../styles/clean.css?v=demo1">
+<link rel="stylesheet" href="../styles/content.css?v=demo1">
+<link rel="stylesheet" href="../styles/highlight-github.css">
+<script src="../lib/readability.js"></script>
+<script src="../lib/highlight.min.js"></script>
+<script src="../lib/hl-bash.min.js"></script>
+<script src="../content.js?v=demo1"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #eef1f5; font-family: "Segoe UI", "PingFang SC", sans-serif; color: #26303b; }
+  a { color: #2563eb; text-decoration: none; }
+  .site-nav { background: #fff; border-bottom: 1px solid #e2e8f0; padding: 0 32px; height: 56px;
+    display: flex; align-items: center; gap: 28px; position: sticky; top: 0; z-index: 5; }
+  .site-nav .logo { font-weight: 700; font-size: 18px; color: #0f172a; }
+  .site-nav a { font-size: 14px; color: #475569; }
+  .banner-ad { background: linear-gradient(90deg,#fde68a,#fecaca); color: #92400e; text-align: center;
+    padding: 9px; font-size: 13px; }
+  .layout { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: 1fr 300px;
+    gap: 28px; padding: 28px 20px 60px; }
+  .post { background: #fff; border-radius: 10px; padding: 36px 40px; border: 1px solid #e6eaf0; }
+  .post h1 { font-size: 25px; line-height: 1.45; color: #101828; margin-bottom: 12px; }
+  .post .meta { font-size: 13px; color: #8a94a6; margin-bottom: 26px; }
+  .post h2 { font-size: 18px; margin: 30px 0 12px; color: #16213a; }
+  .post p { margin: 12px 0; line-height: 1.9; font-size: 15.5px; }
+  .post pre { background: #0f172a; color: #e2e8f0; border-radius: 10px; padding: 18px 22px;
+    overflow-x: auto; font-size: 13.5px; line-height: 1.75; margin: 16px 0; }
+  .post pre .cm { color: #7c8db0; }
+</style>
+</head>
+<body>
+<nav class="site-nav">
+  <span class="logo">🛠️ DevHub</span>
+  <a href="#">Home</a><a href="#">Topics</a><a href="#">Courses</a><a href="#">Trending</a>
+</nav>
+<div class="banner-ad">🎉 Year-end sale: 50% OFF all premium courses — limited time only →</div>
+<div class="layout">
+  <main>
+    <article>
+      <div class="post">
+        <h1>5 Life-saving Git Commands: Recover from Deleted Branches &amp; Bad Commits</h1>
+        <div class="meta">By dev-ops-dan · 2026-08-18 · 48,219 reads · Tools</div>
+
+        <p>Every Git user has had that heart-stopping moment: you type <code>git reset --hard</code> and half a second later remember there was uncommitted code in there, or you <code>git branch -D</code> a branch that was never merged. The good news is: in Git, almost nothing is ever truly lost. Here are 5 commands worth memorizing.</p>
+
+        <h2>1. Undo the last commit: git reset --soft</h2>
+        <p>Wrote a wrong commit message, forgot to add a file, and just want to undo the last commit while keeping the changes?</p>
+        <pre><code class="language-bash">git reset --soft HEAD~1   <span class="cm"># undo last commit, keep changes staged</span></code></pre>
+
+        <h2>2. Recover a deleted branch: git reflog</h2>
+        <p>If a branch was deleted by mistake, don't panic — <code>reflog</code> records every single move HEAD has ever made:</p>
+        <pre><code class="language-bash">git reflog
+<span class="cm"># 3f2a1c4 (HEAD -&gt; main) HEAD@{0}: reset: moving to HEAD~1</span>
+<span class="cm"># 9d8e7f6 HEAD@{1}: commit: fix login timeout edge case   ← the commit you want</span>
+
+git branch recovered 9d8e7f6   <span class="cm"># rebuild the branch from that commit</span></code></pre>
+
+        <h2>3. Park your work for hotfixes: git stash</h2>
+        <p>Your production is down and you need to switch branches right now, but your current work is half-done:</p>
+        <pre><code class="language-bash">git stash push -m "export feature WIP"
+git checkout hotfix/login-500
+<span class="cm"># ……fix, deploy, come back……</span>
+git checkout feature/export
+git stash pop   <span class="cm"># changes come back exactly as they were</span></code></pre>
+
+        <h2>4. Pick a single commit: git cherry-pick</h2>
+        <p>Want to bring just one commit from another branch over, without merging the whole branch?</p>
+        <pre><code class="language-bash">git cherry-pick 9d8e7f6   <span class="cm"># apply the given commit onto the current branch</span></code></pre>
+
+        <h2>5. The ultimate undo: git revert</h2>
+        <p>For commits already pushed to the remote, don't rewind with reset (it rewrites history). Use revert to create a “reverse commit” instead:</p>
+        <pre><code class="language-bash">git revert HEAD   <span class="cm"># safely undo the latest commit; safe to push</span></code></pre>
+
+        <p>Bookmark this article — one of these will save you someday.</p>
+      </div>
+    </article>
+  </main>
+  <aside class="layout-sidebar" style="display:none"></aside>
+</div>
+</body>
+</html>

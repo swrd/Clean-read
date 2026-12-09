@@ -1,0 +1,188 @@
+{
+  "extName": {
+    "message": "Clean Read"
+  },
+  "extDesc": {
+    "message": "Focus mode for tech articles: removes clutter, keeps code blocks & syntax highlighting, Markdown export, instant restore, plus built-in bilingual translation (free Google engine, DeepL, LLM)."
+  },
+  "actionTitle": {
+    "message": "Clean Read (Ctrl+Shift+R)"
+  },
+  "toggleCommandDesc": {
+    "message": "Toggle Clean Read mode"
+  },
+  "toastNoArticle": {
+    "message": "⚠️ No article detected"
+  },
+  "toastSnapshotFail": {
+    "message": "⚠️ Page too complex to snapshot"
+  },
+  "toastNoExport": {
+    "message": "⚠️ No article content to export"
+  },
+  "toastExported": {
+    "message": "✅ Markdown exported"
+  },
+  "toastExportFail": {
+    "message": "⚠️ Export failed"
+  },
+  "copy": {
+    "message": "Copy"
+  },
+  "copyAria": {
+    "message": "Copy code"
+  },
+  "copying": {
+    "message": "Copying…"
+  },
+  "copied": {
+    "message": "Copied ✓"
+  },
+  "copyFailed": {
+    "message": "Copy failed"
+  },
+  "labelFont": {
+    "message": "Font size"
+  },
+  "labelWidth": {
+    "message": "Width"
+  },
+  "fontDecTitle": {
+    "message": "Smaller text (Alt+-)"
+  },
+  "fontIncTitle": {
+    "message": "Larger text (Alt+=)"
+  },
+  "widthDecTitle": {
+    "message": "Narrower text column (Alt+[)"
+  },
+  "widthIncTitle": {
+    "message": "Wider text column (Alt+])"
+  },
+  "exportBtn": {
+    "message": "⬇ Export Markdown"
+  },
+  "exportTitle": {
+    "message": "Export the cleaned article as a Markdown file"
+  },
+  "exitBtn": {
+    "message": "Exit reading (Esc)"
+  },
+  "exitTitle": {
+    "message": "Exit Clean Read (Esc / Ctrl+Shift+R)"
+  },
+  "fabAria": {
+    "message": "Clean Read settings"
+  },
+  "translateBtn": {
+    "message": "🌐 Translate"
+  },
+  "translateTitle": {
+    "message": "Translate the article into your target language (bilingual, Alt+T)"
+  },
+  "translating": {
+    "message": "Translating"
+  },
+  "restoreOriginal": {
+    "message": "↩ Show original"
+  },
+  "translatePartialFail": {
+    "message": "⚠️ Some paragraphs failed — click the red Retry button"
+  },
+  "translateRatePaused": {
+    "message": "⚠️ Translation API rate-limited (IP flagged): translation paused. Scroll after ~1 min to resume, or switch engines"
+  },
+  "translateFailUnit": {
+    "message": "Translation failed"
+  },
+  "trRetry": {
+    "message": "Retry"
+  },
+  "toastGrantPrompt": {
+    "message": "⚠️ First-time setup: a permission page has opened in a new tab. Click \"Grant and continue\" there and the translation will resume automatically"
+  },
+  "grantTitle": {
+    "message": "Translation API permission"
+  },
+  "grantDesc": {
+    "message": "Clean Read needs access to the translation service domains below to translate articles. Click the button to grant — only these domains are requested, and you can revoke them anytime from chrome://extensions."
+  },
+  "grantBtn": {
+    "message": "Grant and continue"
+  },
+  "grantDenied": {
+    "message": "Permission was not granted, so translation cannot run. You can simply close this tab; click the button above to try again."
+  },
+  "grantHint": {
+    "message": "After granting, this page closes automatically and returns you to the article to continue translating."
+  },
+  "grantNoOrigin": {
+    "message": "No service domain specified."
+  },
+  "toastNothingToTranslate": {
+    "message": "⚠️ Nothing to translate"
+  },
+  "toastNoEngineConfig": {
+    "message": "⚠️ Complete the engine settings in Translation settings first"
+  },
+  "toastAutoSkip": {
+    "message": "Article already in target language — auto-translate skipped"
+  },
+  "toastSettingsSaved": {
+    "message": "✅ Translation settings saved"
+  },
+  "settingsBtn": {
+    "message": "⚙ Translation settings"
+  },
+  "settingsTitle": {
+    "message": "Translation settings"
+  },
+  "labelEngine": {
+    "message": "Engine"
+  },
+  "labelTarget": {
+    "message": "Target language"
+  },
+  "labelAutoTranslate": {
+    "message": "Auto-translate"
+  },
+  "autoTranslateHint": {
+    "message": "translate automatically when entering reading view"
+  },
+  "labelDeeplKey": {
+    "message": "DeepL API Key"
+  },
+  "deeplHint": {
+    "message": "Sign up for the free tier (500,000 chars/month): www.deepl.com/pro-api · Keys ending with :fx automatically use the free endpoint"
+  },
+  "labelLlmBaseUrl": {
+    "message": "API base URL"
+  },
+  "labelLlmKey": {
+    "message": "API Key"
+  },
+  "labelLlmModel": {
+    "message": "Model"
+  },
+  "llmHintGemini": {
+    "message": "Free option: Google AI Studio free key — set Base URL to https://generativelanguage.googleapis.com/v1beta/openai and Model to gemini-3.5-flash-lite (note: the gemini-2.5 series no longer accepts new keys and returns 404; the free tier is rate-limited, requests are batched automatically; may require a proxy in some regions)"
+  },
+  "llmHintSilicon": {
+    "message": "Works in China directly: SiliconFlow (free tier with some permanently-free small models) — set Base URL to https://api.siliconflow.cn/v1"
+  },
+  "settingsSave": {
+    "message": "Save"
+  },
+  "settingsCancel": {
+    "message": "Cancel"
+  },
+  "engineGoogle": {
+    "message": "Google (free)"
+  },
+  "engineDeepl": {
+    "message": "DeepL (API key)"
+  },
+  "engineLlm": {
+    "message": "LLM (OpenAI-compatible)"
+  }
+}

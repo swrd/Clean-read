@@ -1,0 +1,564 @@
+/* content.css —— 净化模式的 UI 元素：右下角悬浮球（悬停展开设置面板）+ 错误提示气泡 + 代码复制按钮
+   注意：这些类名都带 __clean-read- 前缀，且用高特异性选择器，
+   确保不被原站样式覆盖。 */
+
+/* ============ 右下角悬浮球 ============ */
+.__clean-read-fab__ {
+  position: fixed !important;
+  right: 20px !important;
+  bottom: 20px !important;
+  z-index: 2147483647 !important; /* 最大层级，确保在最上层 */
+  width: 48px !important;
+  height: 48px !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+               "Microsoft YaHei", sans-serif !important;
+  box-sizing: border-box !important;
+  border: none !important;
+  margin: 0 !important;
+}
+
+/* 球本体（书本图标） */
+.__clean-read-fab__ .__cr-fab-btn__ {
+  width: 48px !important;
+  height: 48px !important;
+  border-radius: 50% !important;
+  border: none !important;
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+  color: #fff !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  box-shadow: 0 4px 14px rgba(29, 78, 216, 0.45) !important;
+  transition: transform 0.15s !important;
+}
+.__clean-read-fab__ .__cr-fab-btn__ svg.__cr-fab-icon__ {
+  display: block !important;
+}
+.__clean-read-fab__ .__cr-fab-btn__:hover {
+  transform: scale(1.08) !important;
+}
+.__clean-read-fab__ .__cr-fab-btn__:active {
+  transform: scale(0.95) !important;
+}
+
+/* 设置面板：默认隐藏；悬停 / 键盘聚焦 / 点击悬浮球时展开 */
+.__clean-read-fab__ .__cr-fab-panel__ {
+  position: absolute !important;
+  right: 0 !important;
+  bottom: 100% !important;           /* 紧贴悬浮球 */
+  padding-bottom: 12px !important;   /* 透明桥接区：鼠标从球移向卡片时悬停不中断 */
+  background: transparent !important;
+  border: none !important;
+  margin: 0 !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  transform: translateY(8px) !important;
+  /* 收起带 120ms 延迟，避免鼠标掠过边缘时闪烁 */
+  transition: opacity 0.16s ease, transform 0.16s ease, visibility 0s linear 0.12s !important;
+}
+.__clean-read-fab__:hover .__cr-fab-panel__,
+.__clean-read-fab__:focus-within .__cr-fab-panel__,
+.__clean-read-fab__.__cr-fab-open__ .__cr-fab-panel__ {
+  visibility: visible !important;
+  opacity: 1 !important;
+  transform: translateY(0) !important;
+  transition: opacity 0.16s ease, transform 0.16s ease, visibility 0s !important;
+}
+
+/* 面板卡片 */
+.__clean-read-fab__ .__cr-fab-card__ {
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+  color: #fff !important;
+  border-radius: 10px !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28) !important;
+  padding: 10px 12px !important;
+  width: 218px !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.2px !important;
+}
+.__clean-read-fab__ .__cr-fab-row__ {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+}
+.__clean-read-fab__ .__cr-fab-label__ {
+  font-size: 12px !important;
+  opacity: 0.85 !important;
+  flex-shrink: 0 !important;
+}
+
+/* ============ 字号/宽度调节按钮组 ============ */
+.__clean-read-fab__ .__cr-tb-font-group__ {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 2px !important;
+  background: rgba(0, 0, 0, 0.15) !important;
+  border-radius: 4px !important;
+  padding: 2px !important;
+  margin: 0 !important;
+}
+
+.__clean-read-fab__ .__cr-tb-btn__ {
+  background: transparent !important;
+  color: #fff !important;
+  border: none !important;
+  border-radius: 3px !important;
+  padding: 4px 0 !important;          /* 水平内边距归零，用固定宽度保证各行按钮等宽 */
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  font-family: inherit !important;
+  cursor: pointer !important;
+  transition: background 0.15s !important;
+  margin: 0 !important;
+  line-height: 1.2 !important;
+  width: 34px !important;             /* 文字按钮(A−/A+)与图标按钮等宽，两行对齐 */
+  height: 24px !important;            /* 等高：悬停高亮块大小一致 */
+  box-sizing: border-box !important;
+  letter-spacing: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+.__clean-read-fab__ .__cr-tb-btn__:hover {
+  background: rgba(255, 255, 255, 0.25) !important;
+}
+.__clean-read-fab__ .__cr-tb-btn__:active {
+  background: rgba(255, 255, 255, 0.4) !important;
+}
+/* 防宿主站点全局 button 样式撑高：height 钉死后还需钉 min/max-height
+   （CSS 中 min-height 会反超 height；line-height 不钉也会把单行文字撑高） */
+.__clean-read-fab__ .__cr-tb-btn__ {
+  min-height: 0 !important;
+  max-height: none !important;
+  line-height: 1.2 !important;
+}
+
+/* 通栏大按钮（翻译/导出/设置/退出）的高度防御：
+   宿主站一条 button{height:52px} 就能把未钉高度的按钮撑成大方块 */
+.__clean-read-fab__ .__cr-tb-translate__,
+.__clean-read-fab__ .__cr-tb-export__,
+.__clean-read-fab__ .__cr-tb-settings__,
+.__clean-read-fab__ .__cr-tb-exit__ {
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  line-height: 1.4 !important;
+  vertical-align: middle !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+}
+/* 调节按钮的 SVG 图标随按钮文字色（currentColor = 白） */
+.__clean-read-fab__ .__cr-tb-btn__ svg.__cr-tb-icon__ {
+  display: block !important;
+}
+
+.__clean-read-fab__ .__cr-tb-font-size__,
+.__clean-read-fab__ .__cr-tb-width-size__ {
+  color: #fff !important;
+  font-size: 12px !important;
+  font-family: inherit !important;
+  font-weight: 500 !important;
+  min-width: 38px !important;
+  text-align: center !important;
+  opacity: 0.9 !important;
+  padding: 0 2px !important;
+  letter-spacing: 0 !important;
+}
+
+/* 退出按钮（面板内通栏） */
+.__clean-read-fab__ .__cr-tb-exit__ {
+  background: rgba(255, 255, 255, 0.15) !important;
+  color: #fff !important;
+  border: 1px solid rgba(255, 255, 255, 0.35) !important;
+  border-radius: 6px !important;
+  padding: 5px 10px !important;
+  font-size: 12px !important;
+  font-family: inherit !important;
+  cursor: pointer !important;
+  transition: background 0.15s, border-color 0.15s !important;
+  margin: 2px 0 0 0 !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  letter-spacing: inherit !important;
+  font-weight: 500 !important;
+}
+.__clean-read-fab__ .__cr-tb-exit__:hover {
+  background: rgba(255, 255, 255, 0.28) !important;
+  border-color: rgba(255, 255, 255, 0.6) !important;
+}
+
+/* 导出 Markdown 按钮（面板内通栏，主操作色调） */
+.__clean-read-fab__ .__cr-tb-export__ {
+  background: rgba(255, 255, 255, 0.92) !important;
+  color: #1d4ed8 !important;
+  border: 1px solid rgba(255, 255, 255, 0.95) !important;
+  border-radius: 6px !important;
+  padding: 5px 10px !important;
+  font-size: 12px !important;
+  font-family: inherit !important;
+  cursor: pointer !important;
+  transition: background 0.15s !important;
+  margin: 10px 0 0 0 !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  letter-spacing: inherit !important;
+  font-weight: 600 !important;
+}
+.__clean-read-fab__ .__cr-tb-export__:hover {
+  background: #fff !important;
+}
+.__clean-read-fab__ .__cr-tb-export__:active {
+  background: #dbeafe !important;
+}
+
+/* ============ 错误提示气泡（顶部居中，自动消失） ============ */
+.__clean-read-toast__ {
+  position: fixed !important;
+  top: 16px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  z-index: 2147483647 !important;
+  background: linear-gradient(90deg, #2563eb 0%, #1d4ed8 100%) !important;
+  color: #fff !important;
+  padding: 8px 18px !important;
+  border-radius: 999px !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22) !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+               "Microsoft YaHei", sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  margin: 0 !important;
+  border: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+}
+.__clean-read-toast__ .__cr-tb-text__ {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+
+/* ============ 代码块复制按钮 ============ */
+.__clean-read-copy-btn__ {
+  position: absolute !important;
+  top: 8px !important;
+  right: 8px !important;
+  z-index: 10 !important;
+  background: #ffffff !important;
+  color: #57606a !important;
+  border: 1px solid #d0d7de !important;
+  border-radius: 4px !important;
+  padding: 3px 10px !important;
+  font-size: 12px !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+               "Microsoft YaHei", sans-serif !important;
+  font-weight: 500 !important;
+  cursor: pointer !important;
+  opacity: 0 !important;
+  transition: opacity 0.15s, background 0.15s, color 0.15s, border-color 0.15s !important;
+  /* 防止被 pre 的 overflow 裁切：用 sticky 行为，但 pre 是 overflow-x:auto，
+     所以鼠标移入才显示，避免常态遮挡 */
+  line-height: 1.4 !important;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.05) !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  margin: 0 !important;
+  letter-spacing: 0.3px !important;
+}
+
+/* 鼠标移到 pre 上才显示复制按钮 */
+[data-clean-read-root="1"] pre:hover .__clean-read-copy-btn__,
+.__clean-read-copy-btn__:focus {
+  opacity: 1 !important;
+}
+
+.__clean-read-copy-btn__:hover {
+  background: #f3f4f6 !important;
+  border-color: #afb8c1 !important;
+  color: #1f2328 !important;
+}
+
+/* 复制成功状态 */
+.__clean-read-copy-ok__ {
+  background: #1f883d !important;
+  color: #fff !important;
+  border-color: #1f883d !important;
+  opacity: 1 !important;
+}
+.__clean-read-copy-ok__:hover {
+  background: #1a7f37 !important;
+  border-color: #1a7f37 !important;
+  color: #fff !important;
+}
+
+/* ============ 翻译（双语对照）：原文后插入的译文块 ============ */
+/* 译文用正文字号的 0.94 倍（挂在根的 --cr-font-size 变量上，字号调节联动），
+   灰蓝色与原文区分；插在标题后也不会继承标题的大字号 */
+.__clean-read-tr__ {
+  display: block !important;
+  margin: -0.55em 0 0.85em 0 !important;
+  padding: 0 !important;
+  color: #57606a !important;
+  background: transparent !important;
+  border: none !important;
+  font-size: calc(var(--cr-font-size, 18px) * 0.94) !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+               "Microsoft YaHei", sans-serif !important;
+  font-weight: 400 !important;
+  font-style: normal !important;
+  line-height: 1.7 !important;
+  letter-spacing: normal !important;
+  text-decoration: none !important;
+  overflow-wrap: break-word !important;
+  white-space: normal !important;
+}
+[data-clean-read-root="1"] li > .__clean-read-tr__,
+[data-clean-read-root="1"] blockquote > .__clean-read-tr__ {
+  margin: 0.25em 0 0.4em 0 !important;   /* 列表项/引用内收紧，别撑开行距 */
+}
+.__clean-read-tr__ .__clean-read-tr-text__ {
+  display: inline !important;
+  color: inherit !important;
+  font: inherit !important;
+}
+
+/* 失败段落：红字 + 行内重试按钮 */
+.__clean-read-tr-error__ {
+  color: #d4453f !important;
+}
+.__clean-read-tr-error__ .__clean-read-tr-text__ {
+  opacity: 0.9 !important;
+}
+.__clean-read-tr-retry__ {
+  display: inline-block !important;
+  background: #ffffff !important;
+  color: #d4453f !important;
+  border: 1px solid #f1b8b5 !important;
+  border-radius: 4px !important;
+  padding: 1px 10px !important;
+  margin: 0 0 0 8px !important;
+  font-size: 12px !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+               "Microsoft YaHei", sans-serif !important;
+  font-weight: 500 !important;
+  line-height: 1.6 !important;
+  cursor: pointer !important;
+  vertical-align: baseline !important;
+  transition: background 0.15s, color 0.15s, border-color 0.15s !important;
+}
+.__clean-read-tr-retry__:hover {
+  background: #d4453f !important;
+  color: #fff !important;
+  border-color: #d4453f !important;
+}
+
+/* ============ 工具栏新增按钮：翻译 / 翻译设置 ============ */
+/* 翻译按钮：主操作白色调（与导出一致），busy 态半透明 + 禁点 */
+.__clean-read-fab__ .__cr-tb-translate__ {
+  background: rgba(255, 255, 255, 0.92) !important;
+  color: #1d4ed8 !important;
+  border: 1px solid rgba(255, 255, 255, 0.95) !important;
+  border-radius: 6px !important;
+  padding: 5px 10px !important;
+  font-size: 12px !important;
+  font-family: inherit !important;
+  cursor: pointer !important;
+  transition: background 0.15s !important;
+  margin: 10px 0 0 0 !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  letter-spacing: inherit !important;
+  font-weight: 600 !important;
+  text-align: center !important;
+}
+.__clean-read-fab__ .__cr-tb-translate__:hover {
+  background: #fff !important;
+}
+.__clean-read-fab__ .__cr-tb-translate__.__cr-tb-translate-busy__ {
+  opacity: 0.72 !important;
+  cursor: default !important;
+}
+.__clean-read-fab__ .__cr-tb-translate__.__cr-tb-translate-active__ {
+  background: rgba(255, 255, 255, 0.15) !important;
+  color: #fff !important;
+  border-color: rgba(255, 255, 255, 0.4) !important;
+}
+.__clean-read-fab__ .__cr-tb-translate__.__cr-tb-translate-active__:hover {
+  background: rgba(255, 255, 255, 0.25) !important;
+}
+
+/* 翻译设置按钮：幽灵样式细条 */
+.__clean-read-fab__ .__cr-tb-settings__ {
+  background: transparent !important;
+  color: #fff !important;
+  border: none !important;
+  border-radius: 6px !important;
+  padding: 4px 10px !important;
+  font-size: 12px !important;
+  font-family: inherit !important;
+  cursor: pointer !important;
+  transition: background 0.15s !important;
+  margin: 2px 0 0 0 !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  letter-spacing: inherit !important;
+  font-weight: 500 !important;
+  text-align: center !important;
+  opacity: 0.92 !important;
+}
+.__clean-read-fab__ .__cr-tb-settings__:hover {
+  background: rgba(255, 255, 255, 0.18) !important;
+  opacity: 1 !important;
+}
+
+/* ============ 翻译设置浮层（页内 overlay） ============ */
+.__clean-read-settings__ {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2147483647 !important;
+  background: rgba(15, 23, 42, 0.45) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+               "Microsoft YaHei", sans-serif !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.__clean-read-settings-card__ {
+  background: #ffffff !important;
+  color: #1f2328 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.28) !important;
+  width: min(430px, 92vw) !important;
+  max-height: 86vh !important;
+  overflow-y: auto !important;
+  box-sizing: border-box !important;
+  padding: 18px 20px !important;
+  margin: 0 !important;
+  font-size: 13px !important;
+  line-height: 1.5 !important;
+}
+.__clean-read-settings-title__ {
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  color: #111827 !important;
+  margin: 0 0 14px 0 !important;
+}
+.__clean-read-settings-field__ {
+  display: block !important;
+  margin: 0 0 12px 0 !important;
+}
+.__clean-read-settings-field__ > span {
+  display: block !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  color: #4b5563 !important;
+  margin: 0 0 4px 0 !important;
+}
+.__clean-read-settings-card__ select,
+.__clean-read-settings-card__ input[type="text"],
+.__clean-read-settings-card__ input[type="password"] {
+  display: block !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  background: #fff !important;
+  color: #1f2328 !important;
+  border: 1px solid #d0d7de !important;
+  border-radius: 6px !important;
+  padding: 6px 8px !important;
+  font-size: 13px !important;
+  font-family: inherit !important;
+  line-height: 1.4 !important;
+  /* 高度防御：同悬浮球按钮，防宿主站点全局表单控件样式撑高 */
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin: 0 !important;
+  outline: none !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+}
+.__clean-read-settings-card__ select:focus,
+.__clean-read-settings-card__ input[type="text"]:focus,
+.__clean-read-settings-card__ input[type="password"]:focus {
+  border-color: #2563eb !important;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15) !important;
+}
+.__clean-read-settings-check__ {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin: 2px 0 12px !important;
+}
+.__clean-read-settings-tip__ {
+  font-size: 11px !important;
+  line-height: 1.6 !important;
+  color: #6b7280 !important;
+  margin: -8px 0 12px 0 !important;
+}
+.__clean-read-settings-tip__ a {
+  color: #2563eb !important;
+  text-decoration: none !important;
+}
+.__clean-read-settings-tip__ a:hover {
+  text-decoration: underline !important;
+}
+.__clean-read-settings-check__ > span {
+  display: inline !important;
+  margin: 0 !important;
+  font-size: 12px !important;
+  color: #4b5563 !important;
+}
+.__clean-read-settings-check__ input[type="checkbox"] {
+  width: 14px !important;
+  height: 14px !important;
+  margin: 0 !important;
+  accent-color: #2563eb !important;
+}
+.__clean-read-settings-actions__ {
+  display: flex !important;
+  gap: 10px !important;
+  margin: 16px 0 0 0 !important;
+}
+.__clean-read-settings-actions__ button {
+  flex: 1 1 0 !important;
+  border-radius: 6px !important;
+  padding: 7px 10px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  font-family: inherit !important;
+  cursor: pointer !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+  transition: background 0.15s, border-color 0.15s !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  line-height: 1.4 !important;
+}
+.__clean-read-settings-save__ {
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+  color: #fff !important;
+  border: none !important;
+}
+.__clean-read-settings-save__:hover {
+  filter: brightness(1.08) !important;
+}
+.__clean-read-settings-cancel__ {
+  background: #f3f4f6 !important;
+  color: #4b5563 !important;
+  border: 1px solid #d0d7de !important;
+}
+.__clean-read-settings-cancel__:hover {
+  background: #e5e7eb !important;
+}

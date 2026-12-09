@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<!--
+  复现 & 回归 harness：微信 mdnice 代码卡（pre > span[mac红点svg背景] + code[display:-webkit-box]）
+  净化后 "[任务派发] ➔ [秒级拉起独立 DB 沙箱] ..." 显示异常
+  来源: https://mp.weixin.qq.com/s/8JJUfXi-zdMU7queMGkBvQ (TDSQL-C 文章)
+  使用插件【真实文件】：styles/clean.css + lib/readability.js + lib/highlight.min.js + content.js
+  打开后点面板按钮进/出净化；结果写入面板与 console。
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<title>harness: 微信 mdnice 代码卡箭头显示</title>
+<link rel="stylesheet" href="../styles/clean.css?v=6">
+<script>
+  window.chrome = { runtime: { onMessage: { addListener(fn) { window.__crListener = fn; } } } };
+  window.__crToggle = function () {
+    window.__crListener({ type: "CLEAN_READ_TOGGLE" }, null, function () {});
+  };
+</script>
+<script src="../lib/readability.js"></script>
+<script src="../lib/highlight.min.js"></script>
+<script src="../content.js?v=6"></script>
+<style>
+  body { margin: 0; background: #fff; }
+  #js_content { max-width: 677px; margin: 0 auto; padding: 24px 16px; visibility: visible !important; opacity: 1 !important; }
+  #cr-harness-panel { position: fixed; top: 8px; right: 8px; z-index: 2147483647;
+    background: #111; color: #0f0; font: 12px/1.5 Consolas, monospace; padding: 10px;
+    width: 420px; max-height: 92vh; overflow: auto; border-radius: 8px; }
+  #cr-harness-panel button { margin: 2px 4px 6px 0; padding: 4px 8px; cursor: pointer; }
+  #cr-harness-panel .pass { color: #4f4; } #cr-harness-panel .fail { color: #f55; }
+</style>
+</head>
+<body>
+
+<div id="js_content">
+<h3 data-tool="mdnice编辑器" style="margin-top: 30px;margin-bottom: 15px;margin-left: 0px;margin-right: 0px;padding-top: 0px;padding-bottom: 0px;padding-left: 0px;padding-right: 0px;display: flex;"><span style="font-size: 18px;color: rgb(66, 75, 93);line-height: 1.5em;letter-spacing: 0em;font-weight: bold;display: block;"><span leaf="">TDSQL-C 的破局：Database-per-Agent 沙箱与即用即焚</span></span></h3><p data-tool="mdnice编辑器" style="color: rgb(66, 75, 93);font-size: 16px;line-height: 1.8em;letter-spacing: 0.04em;text-align: left;text-indent: 0em;margin-top: 0px;margin-bottom: 0px;margin-left: 0px;margin-right: 0px;padding-top: 8px;padding-bottom: 8px;padding-left: 0px;padding-right: 0px;"><span leaf="">TDSQL-C 采用自研的计算与存储彻底解耦架构。计算节点完全无状态，底层由高弹性云原生存储池统一兜底。基于这一天然底座，TDSQL-C 为 AI Agent 打造了全新的运行沙箱（Security Sandbox）体系：</span></p><pre data-tool="mdnice编辑器" style="border-radius: 5px;box-shadow: rgba(0, 0, 0, 0.55) 0px 2px 10px;text-align: left;margin-top: 10px;margin-bottom: 10px;margin-left: 0px;margin-right: 0px;padding-top: 0px;padding-bottom: 0px;padding-left: 0px;padding-right: 0px;"><span data-cacheurl="" data-remoteid="" style="display: block;background: none;height: 30px;width: 100%;background-size: 40px;background-repeat: no-repeat;background-color: #282c34;margin-bottom: -7px;border-radius: 5px;background-position: 10px 10px;background-image: url(&quot;https://mmbiz.qpic.cn/mmbiz_svg/Q3auHgzwzM46bq3saw2Qicp217QSricRvTiaHYCnusRIb8icv8U1LtBobCibnymHl1lxA0ruKpS1icFcsibLMSFNSB1oPpuX2V5IYGggoaxEu3t68uVIiaoWgQg8ow/640?wx_fmt=svg&amp;from=appmsg&quot;);"></span><code style="overflow-x: auto;padding: 16px;color: #abb2bf;padding-top: 15px;background: #282c34;border-radius: 5px;display: -webkit-box;font-family: Consolas, Monaco, Menlo, monospace;font-size: 12px;"><span leaf="">[任务派发] ➔ [秒级拉起独立 DB 沙箱] ➔ [Agent 自治执行] ➔ [验证/合并] ➔ [即用即焚·自动销毁]</span><span leaf=""><br  /></span></code></pre><ol style="list-style-type: decimal;margin-top: 8px;margin-bottom: 8px;margin-left: 0px;margin-right: 0px;padding-top: 0px;padding-bottom: 0px;padding-left: 25px;padding-right: 0px;color: rgb(0, 0, 0);" class="list-paddingleft-1"><li><section style="margin-top: 5px;margin-bottom: 5px;color: rgb(66, 75, 93);font-size: 15px;line-height: 1.8em;letter-spacing: 0em;text-align: left;font-weight: normal;"><span leaf="">Database-per-Agent 物理级安全隔离：系统为每个运行中的 Agent 动态分配独立的数据库沙箱环境。各环境之间数据物理级隔离，彻底杜绝多租户或多 Agent 间的越权读写风险。一人百 Agent，也能一人百环境。</span></section></li><li><section style="margin-top: 5px;margin-bottom: 5px;color: rgb(66, 75, 93);font-size: 15px;line-height: 1.8em;letter-spacing: 0em;text-align: left;font-weight: normal;"><span leaf="">自动化秒级供给：通过与腾讯云 DBClaw、DBAgent 运维生态及云 API 深度整合，Agent 在接收到任务的瞬间，调用 API 即可在 1 秒内 获得专属独立数据库凭证，完全抹平了人工审批的等待周期。</span></section></li><li><section style="margin-top: 5px;margin-bottom: 5px;color: rgb(66, 75, 93);font-size: 15px;line-height: 1.8em;letter-spacing: 0em;text-align: left;font-weight: normal;"><span leaf="">即用即焚（Ephemeral Sandbox）：当 Agent 任务执行完毕，该沙箱环境与临时产生的数据被秒级自动销毁。不仅不留任何死数据与安全合规隐患，更将全局计算与存储资源利用率拉升至极致。</span></section></li></ol>
+<h2 style="margin: 30px 0 15px; font-size: 20px; font-weight: bold;">对照:真 SQL 代码卡(不得折行/不得打 prose 标)</h2>
+<pre style="border-radius: 5px;box-shadow: rgba(0, 0, 0, 0.55) 0px 2px 10px;text-align: left;margin-top: 10px;margin-bottom: 10px;margin-left: 0px;margin-right: 0px;padding-top: 0px;padding-bottom: 0px;padding-left: 0px;padding-right: 0px;"><span data-cacheurl="" data-remoteid="" style="display: block;background: none;height: 30px;width: 100%;background-size: 40px;background-repeat: no-repeat;background-color: #282c34;margin-bottom: -7px;border-radius: 5px;background-position: 10px 10px;background-image: url(&quot;https://mmbiz.qpic.cn/mmbiz_svg/Q3auHgzwzM5dLdO7fBJIGrNSdexmicLjEzxUibVian6SpdRT8ouoG24kyTazgsg7MiaEyicj2dWlPSUdgzjVnNpvF2sBDfQf9oribnzXk5ngyw2xd71BTDOghKdA/640?wx_fmt=svg&amp;from=appmsg&quot;);"></span><code style="overflow-x: auto;padding: 16px;color: #abb2bf;background-attachment: scroll;background-clip: border-box;background-color: rgba(255, 255, 255, 0);background-image: none;background-origin: padding-box;background-position-x: left;background-position-y: top;background-repeat: no-repeat;background-size: auto;width: auto;margin-top: 0px;margin-bottom: 0px;margin-left: 2px;margin-right: 2px;padding-bottom: 2px;padding-left: 4px;padding-right: 4px;border-top-style: none;border-bottom-style: solid;border-left-style: none;border-right-style: none;border-top-width: 3px;border-bottom-width: 1px;border-left-width: 3px;border-right-width: 3px;border-top-color: rgb(0, 0, 0);border-bottom-color: rgba(235, 97, 97, 0.4);border-left-color: rgba(0, 0, 0, 0.4);border-right-color: rgba(0, 0, 0, 0.4);border-top-left-radius: 4px;border-top-right-radius: 4px;border-bottom-right-radius: 4px;border-bottom-left-radius: 4px;overflow-wrap: break-word;word-break: break-all;padding-top: 15px;background: #282c34;border-radius: 5px;display: -webkit-box;font-family: Consolas, Monaco, Menlo, monospace;font-size: 12px;"><span style="color: #c678dd;line-height: 26px;"><span leaf="">SELECT</span></span><span leaf="">&nbsp;</span><span leaf=""><br  /></span><span leaf="">&nbsp; &nbsp; ticket_id,&nbsp;</span><span leaf=""><br  /></span><span leaf="">&nbsp; &nbsp; tencent_ai.chat_complete(</span><span leaf=""><br  /></span><span leaf="">&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span><span style="color: #c678dd;line-height: 26px;"><span leaf="">model</span></span><span leaf="">&nbsp;:=&nbsp;</span><span style="color: #98c379;line-height: 26px;"><span leaf="">'hunyuan-standard'</span></span><span leaf="">,&nbsp;</span><span leaf=""><br  /></span><span leaf="">&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;</span><span style="color: #c678dd;line-height: 26px;"><span leaf="">prompt</span></span><span leaf="">&nbsp;:=&nbsp;</span><span style="color: #98c379;line-height: 26px;"><span leaf="">'分析该故障描述的核心根因并输出建议：'</span></span><span leaf="">&nbsp;|| error_log</span><span leaf=""><br  /></span><span leaf="">&nbsp; &nbsp; )&nbsp;</span><span style="color: #c678dd;line-height: 26px;"><span leaf="">AS</span></span><span leaf="">&nbsp;root_cause_analysis</span><span leaf=""><br  /></span><span style="color: #c678dd;line-height: 26px;"><span leaf="">FROM</span></span><span leaf="">&nbsp;system_incident_logs</span><span leaf=""><br  /></span><span style="color: #c678dd;line-height: 26px;"><span leaf="">WHERE</span></span><span leaf="">&nbsp;created_at &gt;=&nbsp;</span><span style="color: #c678dd;line-height: 26px;"><span leaf="">NOW</span></span><span leaf="">() -&nbsp;</span><span style="color: #e6c07b;line-height: 26px;"><span leaf="">INTERVAL</span></span><span leaf="">&nbsp;</span><span style="color: #98c379;line-height: 26px;"><span leaf="">'1 hour'</span></span><span leaf="">;</span><span leaf=""><br  /></span></code></pre>
+</div>
+
+<div id="cr-harness-panel">
+  <b>微信 mdnice 代码卡箭头 harness</b><br>
+  <button onclick="runClean()">1 净化+检查</button>
+  <button onclick="restore()">2 退出净化</button>
+  <div id="cr-out"></div>
+</div>
+<script>
+  function out(msg, cls) {
+    const d = document.createElement('div'); d.className = cls || ''; d.textContent = msg;
+    document.getElementById('cr-out').appendChild(d);
+  }
+  function inspectArrowCode(label) {
+    const codes = [...document.querySelectorAll('#js_content code')];
+    const c = codes.find(x => x.textContent.includes('任务派发'));
+    if (!c) { out(label + ': code NOT FOUND', 'fail'); return null; }
+    const cs = getComputedStyle(c);
+    const pre = c.closest('pre');
+    const ps = pre ? getComputedStyle(pre) : null;
+    const r = c.getBoundingClientRect();
+    const info = {
+      display: cs.display, whiteSpace: cs.whiteSpace, overflowX: cs.overflowX,
+      fontFamily: cs.fontFamily.split(',')[0], fontSize: cs.fontSize,
+      color: cs.color, bg: cs.backgroundColor,
+      rectW: Math.round(r.width), rectH: Math.round(r.height),
+      scrollW: c.scrollWidth, clientW: c.clientWidth,
+      preBg: ps ? ps.backgroundColor : null, preOverflowX: ps ? ps.overflowX : null,
+    };
+    out(label + ': ' + JSON.stringify(info));
+    // 检测箭头渲染：canvas 量宽法在页面里做不了，改用 Range 检查字符仍在文本流
+    const text = c.textContent;
+    out(label + ' text: ' + JSON.stringify(text.replace(/\s+/g, ' ').slice(0, 100)));
+    return info;
+  }
+  async function runClean() {
+    out('--- 激活净化 ---');
+    window.__crToggle();
+    await new Promise(r => setTimeout(r, 1200));
+    // 断言 1:流程卡被打 prose 标 + 折行生效 + 无横向溢出
+    const prosePre = document.querySelector('pre[data-clean-read-prose-code]');
+    if (!prosePre) { out('FAIL: 流程卡未打 data-clean-read-prose-code', 'fail'); }
+    else {
+      const code = prosePre.querySelector('code');
+      const ws = getComputedStyle(code).whiteSpace;
+      const ow = getComputedStyle(code).overflowWrap;
+      const noOverflow = code.scrollWidth <= code.clientWidth + 1;
+      const dots = prosePre.querySelector(':scope > span');
+      const dotsBg = dots ? getComputedStyle(dots).backgroundColor : 'n/a';
+      const pass = /pre-wrap/.test(ws) && /anywhere/.test(ow) && noOverflow;
+      out((pass ? 'PASS' : 'FAIL') + ' 流程卡: ws=' + ws + ' ow=' + ow + ' noOverflow=' + noOverflow + ' dotsBg=' + dotsBg, pass ? 'pass' : 'fail');
+      const full = code.textContent.replace(/\s+/g, '');
+      const hasTail = full.includes('[即用即焚·自动销毁]');
+      out((hasTail ? 'PASS' : 'FAIL') + ' 尾段文本仍在: ' + hasTail, hasTail ? 'pass' : 'fail');
+    }
+    // 断言 2:真 SQL 卡不被误标、保持不折行
+    const sqlPre = [...document.querySelectorAll('pre')].find(p => p.textContent.includes('chat_complete'));
+    if (!sqlPre) { out('FAIL: 找不到 SQL 对照卡', 'fail'); }
+    else {
+      const marked = sqlPre.hasAttribute('data-clean-read-prose-code');
+      const ws = getComputedStyle(sqlPre.querySelector('code') || sqlPre).whiteSpace;
+      const pass = !marked && ws === 'pre';
+      out((pass ? 'PASS' : 'FAIL') + ' SQL卡: marked=' + marked + ' ws=' + ws, pass ? 'pass' : 'fail');
+    }
+    // 断言 3:全文无横向滚动污染(正文根不出现横向滚动条)
+    const root = document.querySelector('[data-clean-read-root]');
+    out((root ? 'PASS' : 'FAIL') + ' 净化根存在', root ? 'pass' : 'fail');
+  }
+  function restore() { window.__crToggle(); out('--- 退出净化 ---'); }
+  window.__crInspect = inspectArrowCode;
+</script>
+</body>
+</html>

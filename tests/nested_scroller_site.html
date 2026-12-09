@@ -1,0 +1,40 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Nested scroller test site</title>
+<script>
+  window.chrome = {runtime:{onMessage:{addListener(fn){window.__crListener=fn;}}}};
+  window.__crToggle = function(){ window.__crListener({type:"CLEAN_READ_TOGGLE"}, null, function(){}); };
+</script>
+<style>
+  body { margin:0; display:flex; }
+  .col { width:760px; overflow-y:auto; padding:40px; box-sizing:border-box; height:150vh; }
+  .side { width:300px; background:#eee; }
+  .tall { height:5200px; }
+  p { font-size:16px; line-height:1.7; }
+</style>
+<link rel="stylesheet" href="http://127.0.0.1:8642/styles/clean.css">
+<link rel="stylesheet" href="http://127.0.0.1:8642/styles/content.css">
+<link rel="stylesheet" href="http://127.0.0.1:8642/styles/highlight-github.css">
+<script src="http://127.0.0.1:8642/lib/readability.js"></script>
+<script src="http://127.0.0.1:8642/lib/highlight.min.js"></script>
+<script src="http://127.0.0.1:8642/content.js"></script>
+</head>
+<body>
+<div class="col" id="main">
+  <article id="art">
+    <h1>Nested scroller test</h1>
+    <!-- paragraphs injected by script below -->
+  </article>
+</div>
+<div class="side"><div class="tall">sidebar</div></div>
+<script>
+  const art = document.getElementById("art");
+  const parts = [];
+  for (let i = 0; i < 200; i++)
+    parts.push(`<p>Paragraph ${i} lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua ${i} end.</p>`);
+  art.insertAdjacentHTML("beforeend", parts.join(""));
+</script>
+</body>
+</html>

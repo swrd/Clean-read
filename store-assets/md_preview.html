@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><title>md</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { background: #1e1e1e; font-family: "Cascadia Mono", Consolas, Menlo, monospace;
+    color: #d4d4d4; display: flex; flex-direction: column; overflow: hidden; }
+  .titlebar { background: #323233; height: 36px; display: flex; align-items: center;
+    padding-left: 12px; gap: 8px; flex: none; }
+  .titlebar .dot { width: 12px; height: 12px; border-radius: 50%; }
+  .titlebar .name { margin-left: 12px; font-size: 12.5px; color: #cccccc; }
+  .titlebar .badge { margin-left: auto; margin-right: 14px; font-size: 11px; color: #9cdcfe;
+    background: #264f78; border-radius: 4px; padding: 2px 10px; }
+  .editor { flex: 1; display: flex; overflow: hidden; }
+  .ln { color: #858585; text-align: right; padding: 8px 14px 8px 18px; user-select: none;
+    font-size: 13.5px; line-height: 1.75; flex: none; }
+  .code { padding: 8px 24px 20px 0; font-size: 13.5px; line-height: 1.75; white-space: pre; }
+  .h { color: #569cd6; font-weight: 700; }
+  .h2 { color: #569cd6; font-weight: 700; }
+  .fence { color: #808080; }
+  .fencebody { background: #252526; border-left: 3px solid #4ec9b0; display: inline-block;
+    padding-left: 12px; margin-left: -12px; min-width: calc(100% + 12px); }
+  .cm { color: #6a9955; }
+  .k { color: #c586c0; }
+  .li { color: #d7ba7d; }
+</style></head>
+<body>
+<div class="titlebar">
+  <span class="dot" style="background:#ff5f57"></span>
+  <span class="dot" style="background:#febc2e"></span>
+  <span class="dot" style="background:#28c840"></span>
+  <span class="name">5 个救命级的 Git 命令：误删分支、错误提交都不怕.md</span>
+  <span class="badge">Markdown · UTF-8 · LF</span>
+</div>
+<div class="editor">
+  <div class="ln">1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9<br>10<br>11<br>12<br>13<br>14<br>15<br>16<br>17<br>18<br>19<br>20<br>21<br>22<br>23<br>24<br>25<br>26<br>27<br>28<br>29<br>30<br>31<br>32<br>33<br>34<br>35<br>36<br>37<br>38<br>39<br>40<br>41<br>42<br>43<br>44<br>45<br>46<br>47<br>48<br>49<br>50<br>51<br>52<br>53<br>54<br>55<br>56<br>57<br>58<br>59<br>60<br>61<br>62<br>63<br>64</div>
+  <div class="code"><span class="norm"><span class="h"># 5 个救命级的 Git 命令：误删分支、错误提交都不怕</span></span>
+<span class="norm"></span>
+<span class="norm">作者：码农老王 · 2026-08-18 09:30 · 阅读 48219 · 分类：工具</span>
+<span class="norm"></span>
+<span class="norm">每个用 Git 的人都有过手抖的瞬间：`git reset --hard` 敲下去的半秒后想起里面还有没提交的代码，或者把还没合并的分支 `git branch -D` 掉了。好消息是：在 Git 里，几乎没有什么操作是真正&quot;找不回来&quot;的。下面这 5 个命令，建议背下来。</span>
+<span class="norm"></span>
+<span class="norm"><span class="h2">## 1. commit 错了想撤回：git reset --soft</span></span>
+<span class="norm"></span>
+<span class="norm">提交信息写错、漏加了文件，只想撤销这次提交、保留修改：</span>
+<span class="norm"></span>
+<span class="fence">```bash</span>
+<span class="fencebody">git reset <span class="k">--soft</span> HEAD~1   <span class="cm"># 撤销上一次提交，改动全部回到暂存区</span></span>
+<span class="fence">```</span>
+<span class="norm"></span>
+<span class="norm">&gt; 记住口诀：--soft 留改动，--mixed 清暂存，--hard 全清空（慎用！）。</span>
+<span class="norm"></span>
+<span class="norm"><span class="h2">## 2. 误删了分支：git reflog 找回</span></span>
+<span class="norm"></span>
+<span class="norm">分支删了不要慌，`reflog` 里记录着 HEAD 的每一次移动：</span>
+<span class="norm"></span>
+<span class="fence">```bash</span>
+<span class="fencebody">git reflog</span>
+<span class="fencebody"><span class="cm"># 3f2a1c4 (HEAD -&gt; main) HEAD@{0}: reset: moving to HEAD~1</span></span>
+<span class="fencebody"><span class="cm"># 9d8e7f6 HEAD@{1}: commit: 修复登录超时的边界情况   ← 要找的提交</span></span>
+<span class="fencebody"></span>
+<span class="fencebody">git branch recovered 9d8e7f6   <span class="cm"># 以该提交为起点重建分支</span></span>
+<span class="fence">```</span>
+<span class="norm"></span>
+<span class="norm"><span class="h2">## 3. 把当前改动&quot;存档&quot;去救火：git stash</span></span>
+<span class="norm"></span>
+<span class="norm">线上炸了要立刻切分支修 bug，但手上的活写了一半：</span>
+<span class="norm"></span>
+<span class="fence">```bash</span>
+<span class="fencebody">git stash push -m &quot;正在做的导出功能&quot;</span>
+<span class="fencebody">git checkout hotfix/login-500</span>
+<span class="fencebody"><span class="cm"># ……修完 bug 回来……</span></span>
+<span class="fencebody">git checkout feature/export</span>
+<span class="fencebody">git stash pop   <span class="cm"># 改动原样回到工作区</span></span>
+<span class="fence">```</span>
+<span class="norm"></span>
+<span class="norm"><span class="h2">## 4. 挑选性合并：git cherry-pick</span></span>
+<span class="norm"></span>
+<span class="norm">只想把某个分支上的一个提交带过来，不必合并整个分支：</span>
+<span class="norm"></span>
+<span class="fence">```bash</span>
+<span class="fencebody">git cherry-pick 9d8e7f6   <span class="cm"># 把指定提交应用到当前分支</span></span>
+<span class="fence">```</span>
+<span class="norm"></span>
+<span class="norm"><span class="h2">## 5. 终极后悔药：git revert</span></span>
+<span class="norm"></span>
+<span class="norm">已经推送到远端的提交，不要用 reset 回退（会改写历史），用 revert 生成一个&quot;反向提交&quot;：</span>
+<span class="norm"></span>
+<span class="fence">```bash</span>
+<span class="fencebody">git revert HEAD   <span class="cm"># 安全地撤销最近一次提交，可正常推送</span></span>
+<span class="fence">```</span>
+<span class="norm"></span>
+<span class="norm"><span class="h2">## 小结</span></span>
+<span class="norm"></span>
+<span class="norm"><span class="li">-</span> 没推送的提交出问题：`reset` 系列</span>
+<span class="norm"><span class="li">-</span> 已推送的提交出问题：`revert`</span>
+<span class="norm"><span class="li">-</span> 什么都没了：先 `reflog`，Git 几乎从不真正丢数据</span>
+<span class="norm"></span>
+<span class="norm">建议把本文加入书签——你总会用上其中一条的。</span>
+<span class="norm"></span></div>
+</div>
+</body></html>

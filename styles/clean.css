@@ -1,0 +1,520 @@
+/* clean.css —— 净化后的正文阅读样式
+   关键：用 !important 覆盖原站样式，防止"格式错乱"。
+   仅作用于 data-clean-read-root="1" 的正文根容器，不影响其他被隐藏区域。
+   不重写 HTML 结构，只覆盖视觉表现，最大保留作者排版意图。 */
+
+html, body {
+  background: #fafafa !important;
+  /* 消除原站给 body 设置的 padding/margin，避免正文区偏移 */
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* 正文根的所有祖先元素：重置布局
+   原因：很多站点（如 Hextra/VitePress）的正文 <main> 被包在多层 flex 容器里，
+   外层设了 max-width:90rem / display:flex / min-height:100vh 等。
+   只重置 main 自己不够——父容器的 flex 布局和超宽 max-width 会让 main
+   无法真正居中。这里把祖先链全部"撑开 + 去 flex + 去限宽 + 去最小高度"，
+   让 main 在视口里自然居中。
+   祖先元素由 content.js 的 markAncestors() 打上 data-clean-read-ancestor 标记。 */
+[data-clean-read-ancestor="1"] {
+  max-width: none !important;
+  width: auto !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  display: block !important;
+  flex: none !important;
+  flex-grow: 0 !important;
+  flex-shrink: 0 !important;
+  flex-basis: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  float: none !important;
+  height: auto !important;
+}
+
+/* 正文根容器：居中、限宽、舒适行高、字号加大 */
+[data-clean-read-root="1"] {
+  /* —— 可调参数 —— */
+  /* 宽度由 content.js 的 forceRootLayout 用 vw 单位动态设置（按视口比例），
+     这里不写死 max-width，避免与 inline vw 冲突 */
+  font-size: 18px !important;         /* 正文字号默认值（实际由 inline 覆盖）*/
+  line-height: 1.8 !important;        /* 行高 */
+
+  margin: 0 auto !important;          /* 水平居中 */
+  padding: 48px 32px 140px !important;
+  background: #ffffff !important;
+  color: #24292f !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+               "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Helvetica,
+               Arial, sans-serif !important;
+  letter-spacing: 0.2px !important;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06) !important;
+  border-radius: 0 !important;
+  /* 正文根常由"上溯锚定"选到带边框的站点容器（如 turso.tech 的
+     .border-x 深色竖线），阅读视图不需要它，统一去掉，边框语言交给
+     标题分隔线与代码块框 */
+  border: none !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  /* 防止原站残留的 flex/grid 布局影响：强制块级、去除浮动/flex */
+  display: block !important;
+  float: none !important;
+  flex: none !important;
+  position: relative !important;
+  overflow: visible !important;
+  word-wrap: break-word !important;
+  overflow-wrap: break-word !important;
+}
+
+/* 正文根的祖先元素：由 JS 打上 data-clean-read-ancestor 标记后命中。
+   重置它们的布局，确保正文能在视口居中，不受原站 flex/超宽容器影响。 */
+[data-clean-read-ancestor="1"] {
+  max-width: none !important;
+  width: auto !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  display: block !important;
+  flex: none !important;
+  flex-grow: 0 !important;
+  flex-shrink: 0 !important;
+  flex-basis: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  float: none !important;
+  height: auto !important;
+}
+
+/* 正文根内部的站点"文本列"包装层：Tailwind 的 max-w-3xl/max-w-5xl、
+   Tailwind Typography 的 .prose{max-width:65ch} 等会把正文重新钳在站点
+   自己的列宽里——正文根经"标题锚定"选到外层容器时（如 turso.tech），
+   宽度调节只改了根的宽度，正文列纹丝不动，表现为"调节行宽无效"。
+   阅读视图的行宽只由正文根决定：根内的块级容器一律放开限宽
+   （根自身的宽度由 content.js 的 inline vw 约束；图片/代码块/表格
+   有各自的插件规则，不受此影响）。 */
+[data-clean-read-root="1"] div,
+[data-clean-read-root="1"] section,
+[data-clean-read-root="1"] article,
+[data-clean-read-root="1"] main,
+[data-clean-read-root="1"] nav,
+[data-clean-read-root="1"] header,
+[data-clean-read-root="1"] footer {
+  max-width: none !important;
+}
+
+/* 同上的元素级文本列：部分站点把行宽钳制直接钉在段落/列表/引用/插图上
+   （如 postgres.ai 博客的 .pgai-longread>*{max-width:min(100%,600px)}）。
+   只放开包装层管不住它们：阅读行宽仍卡在站点列宽上，而 p 的 auto 居中
+   margin 又已被插件的 p margin 归一化清掉——正文贴左、右侧大片空白，
+   宽度调节全程无效。阅读视图的行宽只由正文根决定，元素级文本列一并放开
+   （表格/代码块有各自的插件规则，不受此影响）。 */
+[data-clean-read-root="1"] p,
+[data-clean-read-root="1"] ul,
+[data-clean-read-root="1"] ol,
+[data-clean-read-root="1"] blockquote,
+[data-clean-read-root="1"] figure,
+[data-clean-read-root="1"] dl {
+  max-width: none !important;
+}
+
+/* 标题层级（:not 排除伪标题——Word 粘贴流的 h1-h6 由
+   content.js 的 normalizeFakeHeadings 打标，按正文段落渲染） */
+[data-clean-read-root="1"] h1:not([data-clean-read-plain-heading]) {
+  font-size: 1.9em !important;
+  font-weight: 700 !important;
+  margin: 0 0 0.8em !important;
+  padding: 0 !important;
+  color: #1f2328 !important;
+  line-height: 1.3 !important;
+  border-bottom: 1px solid #d0d7de !important;
+  padding-bottom: 0.3em !important;
+}
+[data-clean-read-root="1"] h2:not([data-clean-read-plain-heading]) {
+  font-size: 1.5em !important;
+  font-weight: 600 !important;
+  margin: 1.5em 0 0.6em !important;
+  padding-bottom: 0.3em !important;
+  border-bottom: 1px solid #d8dee4 !important;
+  color: #1f2328 !important;
+  line-height: 1.35 !important;
+}
+[data-clean-read-root="1"] h3:not([data-clean-read-plain-heading]) {
+  font-size: 1.25em !important;
+  font-weight: 600 !important;
+  margin: 1.3em 0 0.5em !important;
+  color: #1f2328 !important;
+}
+[data-clean-read-root="1"] h4:not([data-clean-read-plain-heading]),
+[data-clean-read-root="1"] h5:not([data-clean-read-plain-heading]),
+[data-clean-read-root="1"] h6:not([data-clean-read-plain-heading]) {
+  font-size: 1.05em !important;
+  font-weight: 600 !important;
+  margin: 1.2em 0 0.4em !important;
+  color: #1f2328 !important;
+}
+/* 伪标题（Word 粘贴流：字重/字号与正文相同的 h1-h6）按正文段落渲染 */
+[data-clean-read-root="1"] [data-clean-read-plain-heading] {
+  font-size: inherit !important;
+  font-weight: 400 !important;
+  margin: 0 0 1.1em !important;
+  padding: 0 !important;
+  border-bottom: none !important;
+  color: #24292f !important;
+}
+
+/* 段落 */
+[data-clean-read-root="1"] p {
+  margin: 0 0 1.1em !important;
+  padding: 0 !important;
+  color: #24292f !important;
+  orphans: 3;
+  widows: 3;
+}
+
+/* 链接 */
+[data-clean-read-root="1"] a {
+  color: #0969da !important;
+  text-decoration: none !important;
+  border-bottom: 1px solid transparent !important;
+  transition: border-color 0.15s !important;
+}
+[data-clean-read-root="1"] a:hover {
+  border-bottom-color: #0969da !important;
+  text-decoration: none !important;
+}
+[data-clean-read-root="1"] a code {
+  color: inherit !important;
+}
+
+/* 强调 */
+[data-clean-read-root="1"] strong,
+[data-clean-read-root="1"] b {
+  font-weight: 600 !important;
+  color: #1f2328 !important;
+}
+[data-clean-read-root="1"] em, [data-clean-read-root="1"] i {
+  font-style: italic !important;
+}
+
+/* 引用块 */
+[data-clean-read-root="1"] blockquote {
+  margin: 0 0 1.1em !important;
+  padding: 0.5em 1em !important;
+  border-left: 4px solid #d0d7de !important;
+  background: #f6f8fa !important;
+  color: #57606a !important;
+  border-radius: 0 4px 4px 0 !important;
+}
+[data-clean-read-root="1"] blockquote p:last-child {
+  margin-bottom: 0 !important;
+}
+
+/* 归位后的浮动旁注（sidenote/margin note）：原站用 float + 负水平边距
+   把它们浮在正文旁白区，净化后旁白区不复存在（content.js 的
+   tuckFloatedMarginalia 已打 data-clean-read-inline-note 标记并解除
+   浮动）。观感对齐站点自己的窄屏方案：浅底 + 左框的小字注释卡。 */
+[data-clean-read-root="1"] [data-clean-read-inline-note="1"] {
+  display: block !important;
+  float: none !important;
+  width: auto !important;
+  max-width: 100% !important;
+  margin: 1em 0 !important;
+  padding: 0.7em 1em !important;
+  font-size: 0.86em !important;
+  line-height: 1.55 !important;
+  color: #57606a !important;
+  background: #f6f8fa !important;
+  border: none !important;
+  border-left: 3px solid #d0d7de !important;
+  border-radius: 0 6px 6px 0 !important;
+  overflow-wrap: break-word !important;
+}
+
+/* 列表 */
+[data-clean-read-root="1"] ul,
+[data-clean-read-root="1"] ol {
+  margin: 0 0 1.1em !important;
+  padding-left: 1.8em !important;
+}
+[data-clean-read-root="1"] li {
+  margin: 0.3em 0 !important;
+}
+[data-clean-read-root="1"] li > ul,
+[data-clean-read-root="1"] li > ol {
+  margin: 0.3em 0 !important;
+}
+
+/* 图片：响应式 + 居中 */
+[data-clean-read-root="1"] img {
+  max-width: 100% !important;
+  height: auto !important;
+  display: block !important;
+  margin: 1.2em auto !important;
+  border-radius: 4px !important;
+  /* 兜底白底：仅对"原本就浮在默认白页上"的图片生效。深底设计的配图
+     （如 clickhouse.com 博客的 *_dark 透明底图表）会被 content.js 的
+     preserveImageBackdrops 用内联 !important 钉回原衬底色——内联优先级
+     更高，本规则不会干扰它们；若没有这层兜底，这类图片失去衬底会透出
+     不可控的站点底色。 */
+  background: #fff !important;
+  /* 站点常把配图绝对定位挂到正文容器外的边缘空白区（旁白位置，如
+     thebuild.com 的 .post-image: left:-250px）。净化后布局基准全变，
+     绝对定位的图会大半被推出视口、只剩一角残留在视口边缘——归位到
+     文档流，由上面的居中规则接手。static 下 left/top 等偏移自动失效。 */
+  position: static !important;
+}
+[data-clean-read-root="1"] figure {
+  margin: 1.5em 0 !important;
+  text-align: center !important;
+}
+[data-clean-read-root="1"] figcaption {
+  font-size: 0.88em !important;
+  color: #6e7781 !important;
+  margin-top: 0.5em !important;
+  font-style: italic !important;
+}
+
+/* 折叠块（<details>/<summary>，如 turso.tech 博客的 FAQ 列表）：
+   DOM 原样保留，只补阅读视图里需要的最小样式——可点击的手型光标与
+   项间距。箭头图标、加粗问题文字等均沿用站点自己的样式。 */
+[data-clean-read-root="1"] details {
+  margin: 0.4em 0 !important;
+}
+[data-clean-read-root="1"] summary {
+  cursor: pointer !important;
+}
+
+/* 表格：GitHub 风格 */
+[data-clean-read-root="1"] table {
+  width: 100% !important;
+  /* 站点常给表格钉 max-width:fit-content（如 HubSpot 博客的
+     .fujitsublog-template table，原站配合 table-layout:fixed 做窄表）。
+     max-width 的优先级高于 width：保留它会让本插件的 width:100% 失效，
+     fixed 布局把表格压成"首行等分"的窄条（postgresql.fastware.com
+     实测 3 列 × 69px 竖排字条）。阅读视图表格以满宽为准。 */
+  max-width: none !important;
+  border-collapse: collapse !important;
+  margin: 1.2em 0 !important;
+  display: table !important;
+  font-size: 0.95em !important;
+  overflow-x: auto !important;
+}
+[data-clean-read-root="1"] thead {
+  background: #f6f8fa !important;
+}
+[data-clean-read-root="1"] th:not(pre th),
+[data-clean-read-root="1"] td:not(pre td) {
+  border: 1px solid #d0d7de !important;
+  padding: 8px 13px !important;
+  text-align: left !important;
+}
+[data-clean-read-root="1"] th {
+  font-weight: 600 !important;
+}
+[data-clean-read-root="1"] tbody tr:nth-child(2n) {
+  background: #f6f8fa !important;
+}
+
+/* 水平线 */
+[data-clean-read-root="1"] hr {
+  border: none !important;
+  border-top: 2px solid #d0d7de !important;
+  margin: 2em 0 !important;
+  height: 0 !important;
+}
+
+/* 行内代码：保持原样，只加底色 */
+[data-clean-read-root="1"] :not(pre) > code:not([data-clean-read-block-code]) {
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo,
+               "Courier New", monospace !important;
+  background: rgba(175, 184, 193, 0.2) !important;
+  color: #1f2328 !important;
+  padding: 0.2em 0.4em !important;
+  border-radius: 6px !important;
+  font-size: 0.88em !important;
+  white-space: pre-wrap !important;
+  word-break: break-word !important;
+}
+
+/* 无 <pre> 的块级代码（如 tigerdata.com：div 深色卡 > code，code 内联
+   white-space:pre 承载多行代码）。content.js 的 detectPrelessCodeBlocks
+   识别后打 data-clean-read-block-code 标记。上面行内码 chip 规则已排除
+   它；这里给对齐 pre code 的块级渲染：block 布局、保留换行与缩进不折行、
+   字号/行高继承站点原值（作者常在包装层钉 14px 等）、透明底零内边距——
+   配色/底色由作者的代码卡（或深底锁定）自带。 */
+[data-clean-read-root="1"] code[data-clean-read-block-code] {
+  display: block !important;
+  white-space: pre !important;
+  word-wrap: normal !important;
+  word-break: normal !important;
+  overflow-wrap: normal !important;
+  overflow-x: auto !important;
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo,
+               "Courier New", monospace !important;
+  font-size: inherit !important;
+  line-height: inherit !important;
+  background: transparent !important;
+  color: inherit !important;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  tab-size: 4 !important;
+}
+
+/* 代码块容器：GitHub 风格，保留原始缩进 */
+[data-clean-read-root="1"] pre {
+  position: relative !important;
+  background: #f6f8fa !important;
+  border: 1px solid #d0d7de !important;
+  border-radius: 6px !important;
+  padding: 16px !important;
+  margin: 1.2em 0 !important;
+  overflow-x: auto !important;
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo,
+               "Courier New", monospace !important;
+  /* 字号锚定正文根的 --cr-font-size 变量（content.js 的字号调节会同步维护它）。
+     不能用 em：em 相对父元素字号，站点常给代码块外层容器设小字号
+     （如博客园 .cnblogs_code 12px），em 会被连坐缩小，代码变得很难读。 */
+  font-size: calc(var(--cr-font-size, 18px) * 0.9) !important;
+  line-height: 1.55 !important;
+  color: #1f2328 !important;
+  /* 关键：保留空白与缩进，不折行 */
+  white-space: pre !important;
+  word-wrap: normal !important;
+  word-break: normal !important;
+  tab-size: 4 !important;
+}
+[data-clean-read-root="1"] pre code {
+  background: transparent !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  /* 关键：博客园等站点给 code 标签自带 1px 边框，不清掉会形成
+     "pre 外框 + code 内框"的双层框观感。代码块只保留 pre 一个框。 */
+  border: none !important;
+  font-size: inherit !important;
+  color: inherit !important;
+  display: block !important;
+  white-space: pre !important;
+  /* 关键：行高必须强制跟随 pre。原站（如 CSDN .markdown_views pre code）
+     会直接给 code 钉死 px 行高（22px），优先级高于从 pre 继承——
+     而行号 li 用的是插件行高，两者不一致会让行号逐行漂移，
+     长代码块末尾的行号会错位一行（看起来像缺失行号）。 */
+  line-height: inherit !important;
+}
+
+/* 中文文案型代码卡（content.js 的 isProseCodeCard 识别打标）：作者把
+   流程句/提示句（"[任务派发] ➔ [秒级拉起独立 DB 沙箱] ➔ …"）装进代码卡
+   当高亮框用，内容不是代码。真代码保持不折行 + 横向滚动（缩进语义），
+   这类文字卡改为软折行——窄窗口或调大字号后，长句被 white-space:pre
+   裁进横向滚动条、后半段不可见（微信 mdnice 卡 12px 被插件提到
+   正文 0.9 倍字号后极易触发）。 anywhere 保证长括号串也能断行。 */
+[data-clean-read-root="1"] pre[data-clean-read-prose-code],
+[data-clean-read-root="1"] pre[data-clean-read-prose-code] code {
+  white-space: pre-wrap !important;
+  overflow-wrap: anywhere !important;
+  word-break: normal !important;
+  overflow-x: hidden !important;
+}
+/* 无 <pre> 的块级代码卡（data-clean-read-block-code）同规则：
+   特异性（两属性选择器）压过上面的块级代码 white-space:pre。 */
+[data-clean-read-root="1"] code[data-clean-read-block-code][data-clean-read-prose-code] {
+  white-space: pre-wrap !important;
+  overflow-wrap: anywhere !important;
+  word-break: normal !important;
+  overflow-x: hidden !important;
+}
+
+/* pre 内部的"表格式代码布局"（pre > code > table，行号列 + 代码列，
+   如 thebuild.com 的 td.line-num/td.line-content）：上面的通用表格皮肤
+   （网格边框/8px 内边距/斑马纹/强制满宽）会把它画成一张错乱的网格表。
+   这里整体还原为无框、零列内边距、自适应宽度、跟随 pre 字号的布局；
+   行号列的对齐/置灰/不可选中通常由站点自己的样式负责，不做覆盖。 */
+[data-clean-read-root="1"] pre table {
+  width: auto !important;
+  margin: 0 !important;
+  border: none !important;
+  font-size: inherit !important;
+  overflow: visible !important;
+}
+[data-clean-read-root="1"] pre table thead {
+  background: transparent !important;
+}
+[data-clean-read-root="1"] pre table th,
+[data-clean-read-root="1"] pre table td {
+  border: none !important;
+  padding: 0 0.75em 0 0 !important;
+  /* 不动 text-align：行号列的右对齐等由站点自己的样式表达 */
+  /* 行号列字号跟随代码（站点常给行号钉小字号，净化后代码字号变了会脱节） */
+  font-size: inherit !important;
+  line-height: inherit !important;
+}
+[data-clean-read-root="1"] pre table tbody tr:nth-child(2n),
+[data-clean-read-root="1"] pre table tr:nth-child(2n) {
+  background: transparent !important;
+}
+/* code 里的换行空白节点包着块级 table 会渲染成空行，白耗高度；
+   代码行自身的空白由 td（站点 line-content 规则）按 pre 保留 */
+[data-clean-read-root="1"] pre code:has(> table) {
+  white-space: normal !important;
+}
+
+/* 站点注入的代码行号（如 CSDN 的 ul.pre-numbering）：行号是绝对定位元素，
+   原站按自己的行高定位；净化后行高/字号被重置，行号会与代码行错位重叠。
+   这里重新对齐：pre 左侧留出行号列宽度，行号列顶边对齐第一行代码
+   （pre 的 padding-top），行高/字号与 pre 完全一致，逐行严格 1:1。 */
+[data-clean-read-root="1"] pre:has(ul[class*="numbering"]) {
+  padding-left: 64px !important;
+}
+[data-clean-read-root="1"] pre ul[class*="numbering"] {
+  position: absolute !important;
+  left: 0 !important;
+  top: 16px !important;               /* = pre 的 padding-top，即第一行代码的顶边 */
+  margin: 0 !important;
+  padding: 0 10px 0 0 !important;
+  width: 48px !important;
+  box-sizing: border-box !important;
+  text-align: right !important;
+  list-style: none !important;
+  font-size: inherit !important;      /* 继承 pre 的 0.82em，与代码同字号 */
+  line-height: 1.55 !important;       /* 与 pre/code 行高一致 */
+  color: #6e7781 !important;
+  background: transparent !important;
+  border-right: 1px solid #d0d7de !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
+/* li 追加 :nth-of-type(n) 提升特异性：(0,3,3) > 原站 CSDN 的
+   .markdown_views.prism-xxx .pre-numbering li (0,3,1)。原站给每个 li 画了
+   border-right 分隔线（!important），不清掉的话和上面 ul 的分隔线形成双竖线；
+   颜色/行高同理必须接管，保证与代码逐行 1:1。 */
+[data-clean-read-root="1"] pre ul[class*="numbering"] > li:nth-of-type(n) {
+  margin: 0 !important;
+  padding: 0 !important;
+  line-height: 1.55 !important;
+  list-style: none !important;
+  height: auto !important;
+  border: none !important;
+  color: inherit !important;
+}
+
+
+/* 隐藏被剪枝节点（双保险：JS 已设 display:none） */
+[data-clean-read-hidden="1"] {
+  display: none !important;
+}
+
+/* 博客园旧版代码块外壳：.cnblogs_code 自带灰底/边框/内边距，直接套在
+   插件统一样式的 <pre> 外面，会呈现"灰色空带 + 双层边框"的错乱观感。
+   净化时把外壳拍扁（透明、去边框、去内边距），只保留插件的代码块样式。
+   .cnblogs_Highlighter 是博客园另一代高亮外壳，一并拍扁。 */
+[data-clean-read-root="1"] .cnblogs_code,
+[data-clean-read-root="1"] .cnblogs_Highlighter {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: visible !important;
+  height: auto !important;
+}

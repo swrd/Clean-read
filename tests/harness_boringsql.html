@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="en" dir="auto">
+<head>
+    
+    
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="robots" content="index, follow">
+<title>
+        Where PostgreSQL stores row locks | boringSQL
+    </title>
+
+
+<meta name="description" content="What SELECT FOR UPDATE, FOR SHARE, and a foreign key check actually write into the tuple header. t_xmax as a locker, the infomask bits that say so, MultiXactIds when two sessions lock the same row, and the pg_multixact files that grow behind them.">
+
+
+
+<meta name="author" content="Radim Marek">
+
+
+<link rel="canonical" href="https://boringsql.com/posts/row-locks-on-the-page/">
+
+
+<link rel="preload" href="https://boringsql.com/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="https://boringsql.com/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="boringsql_style.css">
+
+<link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="shortcut icon" href="/favicon.ico" />
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+<meta name="apple-mobile-web-app-title" content="boringSQL" />
+<link rel="manifest" href="/site.webmanifest" />
+
+<!-- Open Graph (Facebook, LinkedIn) -->
+
+<meta property="og:title" content="Where PostgreSQL stores row locks">
+<meta property="og:description" content="What SELECT FOR UPDATE, FOR SHARE, and a foreign key check actually write into the tuple header. t_xmax as a locker, the infomask bits that say so, MultiXactIds when two sessions lock the same row, and the pg_multixact files that grow behind them.">
+<meta property="og:url" content="https://boringsql.com/posts/row-locks-on-the-page/">
+
+<meta property="og:image" content="https://boringsql.com/og-images/row-locks-on-the-page-og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+
+<meta property="og:type" content="article">
+
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="boringSQL | Supercharge your SQL &amp; PostgreSQL powers">
+
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary_large_image">
+
+<meta name="twitter:title" content="Where PostgreSQL stores row locks">
+<meta name="twitter:description" content="What SELECT FOR UPDATE, FOR SHARE, and a foreign key check actually write into the tuple header. t_xmax as a locker, the infomask bits that say so, MultiXactIds when two sessions lock the same row, and the pg_multixact files that grow behind them.">
+
+<meta name="twitter:image" content="https://boringsql.com/og-images/row-locks-on-the-page-og.jpg">
+
+
+
+
+
+<link rel="alternate" type="application/atom+xml" title="RSS" href="https://boringsql.com/atom.xml">
+
+<link rel="alternate" type="application/rss+xml" title="RSS" href="https://boringsql.com/data.json">
+
+
+
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+    </style>
+</noscript>
+
+
+    
+    <!-- Extra Twitter metadata for rich cards -->
+    <meta name="twitter:label1" content="Written by">
+    <meta name="twitter:data1" content="Radim Marek">
+    <meta name="twitter:label2" content="Est. reading time">
+    <meta name="twitter:data2" content="10 minutes">
+
+<script>window.chrome={runtime:{onMessage:{addListener(fn){window.__crListener=fn;}}}};window.__crToggle=function(){window.__crListener({type:"CLEAN_READ_TOGGLE"},null,function(){});};</script>
+<link rel="stylesheet" href="../styles/clean.css?v=bs1">
+<link rel="stylesheet" href="../styles/content.css?v=bs1">
+<link rel="stylesheet" href="../styles/highlight-github.css">
+<script src="../lib/readability.js"></script>
+<script src="../lib/highlight.min.js"></script>
+<script src="../content.js?v=bs1"></script>
+</head>
+<body class="" id="top">
+    
+
+
+
+
+<aside class="announcement-bar" id="announcement-bar"
+       data-key="2026-09-24"
+       data-iso="2026-09-24T20:00:00+02:00">
+    <div class="announcement-bar__inner">
+        <a href="https://luma.com/w1rf4nms" target="_blank" rel="noopener" class="announcement-bar__link">
+            <span class="announcement-bar__badge">LIVE</span>
+            <span class="announcement-bar__text">
+                <strong>boringSQL Live Session #4</strong>
+                <span class="announcement-bar__when" id="announcement-when">20:00 CEST · 18:00 UTC · 2:00 PM ET</span>
+                <span class="announcement-bar__suffix">· Agentic coding: Schema is not enough</span>
+            </span>
+            <span class="announcement-bar__cta">Reserve your spot →</span>
+        </a>
+        <button type="button" class="announcement-bar__close" aria-label="Dismiss announcement">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+    </div>
+</aside>
+<script>
+(function () {
+    var bar = document.getElementById('announcement-bar');
+    if (!bar) return;
+    var key = 'announcement-dismissed-' + bar.dataset.key;
+    if (localStorage.getItem(key) === '1') {
+        bar.remove();
+        return;
+    }
+    bar.querySelector('.announcement-bar__close').addEventListener('click', function () {
+        localStorage.setItem(key, '1');
+        bar.remove();
+    });
+
+    // Render the event time in the visitor's local timezone.
+    var iso = bar.dataset.iso;
+    var slot = document.getElementById('announcement-when');
+    if (iso && slot && typeof Intl !== 'undefined') {
+        try {
+            var d = new Date(iso);
+            if (!isNaN(d.getTime())) {
+                var dateFmt = new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+                var timeFmt = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
+                slot.textContent = '· ' + dateFmt.format(d) + ', ' + timeFmt.format(d);
+            }
+        } catch (e) { /* keep fallback */ }
+    }
+})();
+</script>
+
+
+
+    
+    
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.body.classList.add('dark');
+    }
+</script>
+
+<header class="header">
+    <div class="header-left">
+        <a href="https://boringsql.com" class="logo" accesskey="h" title="boringSQL: Expert SQL &amp; PostgreSQL Insights (Alt + H)">
+            <div id="logo" class="logo-img"></div>
+        </a>
+        <div class="header-left-actions">
+        <button id="theme-toggle" accesskey="t" title="Toggle theme (Alt + T)">
+            <svg id="moon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+            <svg id="sun" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="5"></circle>
+                <line x1="12" y1="1" x2="12" y2="3"></line>
+                <line x1="12" y1="21" x2="12" y2="23"></line>
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                <line x1="1" y1="12" x2="3" y2="12"></line>
+                <line x1="21" y1="12" x2="23" y2="12"></line>
+                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+        </button>
+        <button id="menu-toggle" class="menu-toggle" aria-label="Toggle menu" aria-expanded="false">
+            <svg class="menu-icon" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"
+                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <line x1="3" y1="12" x2="21" y2="12"></line>
+                <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+            <svg class="close-icon" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"
+                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+        </button>
+        </div>
+    </div>
+    <a rel="me" href="https://mastodon.social/@boringsql" hidden>Mastodon</a>
+    <nav class="nav">
+        
+        
+        
+        
+        
+        <div class="nav-dropdown">
+            <button class="nav-dropdown-toggle" aria-expanded="false" aria-haspopup="true">
+                Tools
+                <svg class="nav-chevron" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+            </button>
+            <div class="nav-dropdown-menu">
+                
+                
+                <a href="https://labs.boringsql.com/" title="SQL Labs" target="_blank" rel="noopener noreferrer">
+                    SQL Labs
+                    
+                    <span class="nav-tag">BETA</span>
+                    
+                    
+                    <svg class="nav-external-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" viewBox="0 0 24 24" height="12" width="12">
+                        <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"></path>
+                        <path d="M15 3h6v6"></path>
+                        <path d="M10 14L21 3"></path>
+                    </svg>
+                    
+                </a>
+                
+                
+                <a href="https://boringsql.com/products/regresql/" title="RegreSQL">
+                    RegreSQL
+                    
+                    
+                </a>
+                
+                
+                <a href="https://boringsql.com/products/fixturize/" title="Fixturize">
+                    Fixturize
+                    
+                    
+                </a>
+                
+                
+                <a href="https://boringsql.com/products/dryrun/" title="dryrun MCP">
+                    dryrun MCP
+                    
+                    
+                </a>
+                
+            </div>
+        </div>
+        
+        
+        
+        
+        
+        <div class="nav-dropdown">
+            <button class="nav-dropdown-toggle" aria-expanded="false" aria-haspopup="true">
+                Resources
+                <svg class="nav-chevron" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+            </button>
+            <div class="nav-dropdown-menu">
+                
+                
+                <a href="https://boringsql.com/guides/" title="Guides">
+                    Guides
+                    
+                    
+                </a>
+                
+                
+                <a href="https://boringsql.com/visualizers/" title="Visualizers">
+                    Visualizers
+                    
+                    
+                </a>
+                
+            </div>
+        </div>
+        
+        
+        
+        
+        
+        <a href="https://boringsql.com/talks/" title="Talks">
+            Talks
+            
+        </a>
+        
+        
+        
+        
+        
+        <a href="https://boringsql.com/archive/" title="Archive">
+            Archive
+            
+        </a>
+        
+        
+        
+        
+        
+        <a href="https://boringsql.com/about/" title="About">
+            About
+            
+        </a>
+        
+        
+        
+    </nav>
+</header>
+
+    
+    <main class="main">
+        
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://boringsql.com/posts/row-locks-on-the-page/"
+      },
+      "headline": "Where PostgreSQL stores row locks",
+      "description": "What SELECT FOR UPDATE, FOR SHARE, and a foreign key check actually write into the tuple header. t_xmax as a locker, the infomask bits that say so, MultiXactIds when two sessions lock the same row, and the pg_multixact files that grow behind them.",
+      
+      "image": "https://boringsql.com/og-images/row-locks-on-the-page-square.jpg",
+      
+      "author": {
+        "@id": "https://boringsql.com/about/#person"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "boringSQL",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://boringsql.com/boringSQL-logo-light.png"
+        }
+      },
+      "datePublished": "2026-09-17",
+      "dateModified": "2026-09-17"
+    }
+    </script>
+    
+<header class="post-header">
+    <div class="breadcrumbs">
+        <a href="https://boringsql.com">Home</a>&nbsp;»&nbsp;
+        <a href="https://boringsql.com/posts/">Posts</a>&nbsp;»&nbsp;
+        <a href="https://boringsql.com/posts/row-locks-on-the-page/">Where PostgreSQL stores row locks</a>
+    </div>
+    <h1 class="post-title">Where PostgreSQL stores row locks</h1>
+    
+    <div class="post-meta">
+    
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<span title="2026-09-17 06:40:00 +0000">2026-09-17</span>&nbsp;·&nbsp;10 min&nbsp;·&nbsp;<a class="author-link" href="/about/">Radim Marek</a>
+
+    
+    
+    </div>
+    
+</header>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="guide-banner">
+    <span class="guide-banner__label">Guide</span>
+    <span class="guide-banner__text">Chapter 5 of 8 in <a href="https://boringsql.com/guides/postgresql-storage-internals/">PostgreSQL Storage Internals</a></span>
+</div>
+
+
+<div class="article-layout">
+    <article class="article-main">
+        
+        
+
+<div class="toc">
+    <details >
+        <summary accesskey="c" title="(Alt + C)">
+            <span class="details">Table of Contents</span>
+        </summary>
+
+        <div class="inner">
+            <ul>
+                
+                <li>
+                    <a href="#setup" aria-label="Setup">Setup</a>
+                    
+                </li>
+                
+                <li>
+                    <a href="#what-for-update-writes" aria-label="What FOR UPDATE writes">What FOR UPDATE writes</a>
+                    
+                </li>
+                
+                <li>
+                    <a href="#the-stamp-outlives-the-lock" aria-label="The stamp outlives the lock">The stamp outlives the lock</a>
+                    
+                </li>
+                
+                <li>
+                    <a href="#four-modes-four-bit-patterns" aria-label="Four modes, four bit patterns">Four modes, four bit patterns</a>
+                    
+                </li>
+                
+                <li>
+                    <a href="#two-lockers-the-multixactid" aria-label="Two lockers: the MultiXactId">Two lockers: the MultiXactId</a>
+                    
+                </li>
+                
+                <li>
+                    <a href="#foreign-keys-take-for-key-share" aria-label="Foreign keys take FOR KEY SHARE">Foreign keys take FOR KEY SHARE</a>
+                    
+                </li>
+                
+                <li>
+                    <a href="#multixacts-on-disk" aria-label="Multixacts on disk">Multixacts on disk</a>
+                    
+                </li>
+                
+            </ul>
+        </div>
+    </details>
+</div>
+
+
+        
+
+        
+        <div class="post-content">
+            <p>In PostgreSQL, every tuple starts with 23-byte header, and the first eight bytes are two transaction IDs. <code>t_xmin</code> for the transaction that created the row and <code>t_xmax</code> for the one that deleted or updated it. That is the visibility story covered in <a href="/posts/postgresql-mvcc-byte-by-byte/">PostgreSQL MVCC, Byte by Byte</a>. For now we have discussed <code>t_xmax</code> acting as the delete marker.</p>
+<p><code>t_xmax</code> has a second job. When you run <code>SELECT ... FOR UPDATE</code> or an insert checks a foreign key, PostgreSQL has nowhere else to record the row lock. The shared memory lock table is limited by max_locks_per_transaction. Locking a million rows would exceed its capacity. PostgreSQL works around this by storing the locking transaction ID in t_xmax and marking the row as locked with flags in <code>t_infomask</code>, while readers can still see it, so every row lock in PostgreSQL ends up as a write to the page.</p>
+<h2 id="setup">Setup<a class="zola-anchor" href="#setup" aria-label="Anchor link for: setup"></a>
+</h2>
+<p>The setup is one parent table in the usual shape, plus a child table with a foreign key, since foreign key checks lock parent rows. Everything below was captured on a single PostgreSQL 18.6 cluster using the <code>postgres:18</code> image. Transaction IDs will be different on your cluster; compare the bits instead.</p>
+<pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="sql"><span class="giallo-l"><span style="color: #F97583;">CREATE</span><span> EXTENSION </span><span style="color: #F97583;">IF NOT EXISTS</span><span> pageinspect;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #F97583;">CREATE TABLE</span><span style="color: #B392F0;"> lock_demo</span><span> (</span></span>
+<span class="giallo-l"><span>    id </span><span style="color: #F97583;">integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY</span><span>,</span></span>
+<span class="giallo-l"><span style="color: #F97583;">    owner text NOT NULL</span><span>,</span></span>
+<span class="giallo-l"><span>    balance </span><span style="color: #F97583;">numeric</span><span>(</span><span style="color: #79B8FF;">12</span><span>,</span><span style="color: #79B8FF;">2</span><span>)</span></span>
+<span class="giallo-l"><span>);</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #F97583;">CREATE TABLE</span><span style="color: #B392F0;"> lock_demo_tx</span><span> (</span></span>
+<span class="giallo-l"><span>    id </span><span style="color: #F97583;">integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY</span><span>,</span></span>
+<span class="giallo-l"><span>    account_id </span><span style="color: #F97583;">integer NOT NULL REFERENCES</span><span> lock_demo (id),</span></span>
+<span class="giallo-l"><span>    amount </span><span style="color: #F97583;">numeric</span><span>(</span><span style="color: #79B8FF;">12</span><span>,</span><span style="color: #79B8FF;">2</span><span>)</span></span>
+<span class="giallo-l"><span>);</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #F97583;">INSERT INTO</span><span> lock_demo (</span><span style="color: #F97583;">owner</span><span>, balance)</span></span>
+<span class="giallo-l"><span style="color: #F97583;">VALUES</span><span> (</span><span style="color: #9ECBFF;">&#39;alice&#39;</span><span>, </span><span style="color: #79B8FF;">100</span><span>.</span><span style="color: #79B8FF;">00</span><span>), (</span><span style="color: #9ECBFF;">&#39;bob&#39;</span><span>, </span><span style="color: #79B8FF;">200</span><span>.</span><span style="color: #79B8FF;">00</span><span>), (</span><span style="color: #9ECBFF;">&#39;carol&#39;</span><span>, </span><span style="color: #79B8FF;">300</span><span>.</span><span style="color: #79B8FF;">00</span><span>);</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #F97583;">SELECT</span><span style="color: #79B8FF;"> count</span><span>(</span><span style="color: #F97583;">*</span><span>) </span><span style="color: #F97583;">FROM</span><span> lock_demo;</span></span></code></pre><div class="sidenote">`heap_tuple_infomask_flags()` from `pageinspect` turns the two raw bitmask integers into flag names.</div>
+Every page read below uses this query:
+<pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="sql"><span class="giallo-l"><span style="color: #F97583;">SELECT</span><span> lp, t_xmin, t_xmax, t_ctid,</span></span>
+<span class="giallo-l"><span>       (heap_tuple_infomask_flags(t_infomask, t_infomask2)).raw_flags</span></span>
+<span class="giallo-l"><span style="color: #F97583;">FROM</span><span> heap_page_items(get_raw_page(</span><span style="color: #9ECBFF;">&#39;lock_demo&#39;</span><span>, </span><span style="color: #79B8FF;">0</span><span>));</span></span></code></pre><pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="plain"><span class="giallo-l"><span> lp | t_xmin | t_xmax | t_ctid |                        raw_flags</span></span>
+<span class="giallo-l"><span>----+--------+--------+--------+----------------------------------------------------------</span></span>
+<span class="giallo-l"><span>  1 |    767 |      0 | (0,1)  | {HEAP_HASVARWIDTH,HEAP_XMIN_COMMITTED,HEAP_XMAX_INVALID}</span></span>
+<span class="giallo-l"><span>  2 |    767 |      0 | (0,2)  | {HEAP_HASVARWIDTH,HEAP_XMIN_COMMITTED,HEAP_XMAX_INVALID}</span></span>
+<span class="giallo-l"><span>  3 |    767 |      0 | (0,3)  | {HEAP_HASVARWIDTH,HEAP_XMIN_COMMITTED,HEAP_XMAX_INVALID}</span></span>
+<span class="giallo-l"><span>(3 rows)</span></span></code></pre>
+<p>The insert itself stamps <code>HEAP_XMAX_INVALID</code>. <code>HEAP_XMIN_COMMITTED</code> was set later by the <code>count(*)</code>; a page read straight after the insert would still show it unset.</p>
+<h2 id="what-for-update-writes">What FOR UPDATE writes<a class="zola-anchor" href="#what-for-update-writes" aria-label="Anchor link for: what-for-update-writes"></a>
+</h2>
+<p>Call the original session A. Open a second psql session, B, lock the first row there and keep the transaction open:</p>
+<pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="sql"><span class="giallo-l"><span style="color: #6A737D;">-- session B</span></span>
+<span class="giallo-l"><span style="color: #F97583;">BEGIN</span><span>;</span></span>
+<span class="giallo-l"><span style="color: #F97583;">SELECT</span><span> pg_current_xact_id();   </span><span style="color: #6A737D;">-- 768</span></span>
+<span class="giallo-l"><span style="color: #F97583;">SELECT</span><span> id, </span><span style="color: #F97583;">owner FROM</span><span> lock_demo </span><span style="color: #F97583;">WHERE</span><span> id </span><span style="color: #F97583;">=</span><span style="color: #79B8FF;"> 1</span><span style="color: #F97583;"> FOR UPDATE</span><span>;</span></span></code></pre>
+<p>Back in session A, read the page:</p>
+<pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="sql"><span class="giallo-l"><span style="color: #6A737D;">-- session A</span></span>
+<span class="giallo-l"><span style="color: #F97583;">SELECT</span><span> lp, t_xmin, t_xmax, t_ctid,</span></span>
+<span class="giallo-l"><span>       (heap_tuple_infomask_flags(t_infomask, t_infomask2)).raw_flags</span></span>
+<span class="giallo-l"><span style="color: #F97583;">FROM</span><span> heap_page_items(get_raw_page(</span><span style="color: #9ECBFF;">&#39;lock_demo&#39;</span><span>, </span><span style="color: #79B8FF;">0</span><span>));</span></span></code></pre><pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="plain"><span class="giallo-l"><span> lp | t_xmin | t_xmax | t_ctid |                                            raw_flags</span></span>
+<span class="giallo-l"><span>----+--------+--------+--------+--------------------------------------------------------------------------------------------------</span></span>
+<span class="giallo-l"><span>  1 |    767 |    768 | (0,1)  | {HEAP_HASVARWIDTH,HEAP_XMAX_EXCL_LOCK,HEAP_XMAX_LOCK_ONLY,HEAP_XMIN_COMMITTED,HEAP_KEYS_UPDATED}</span></span>
+<span class="giallo-l"><span>  2 |    767 |      0 | (0,2)  | {HEAP_HASVARWIDTH,HEAP_XMIN_COMMITTED,HEAP_XMAX_INVALID}</span></span>
+<span class="giallo-l"><span>  3 |    767 |      0 | (0,3)  | {HEAP_HASVARWIDTH,HEAP_XMIN_COMMITTED,HEAP_XMAX_INVALID}</span></span>
+<span class="giallo-l"><span>(3 rows)</span></span></code></pre>
+<p>Session B's xid sits in <code>t_xmax</code> exactly where a <code>DELETE</code> would put it. Three bits say what kind of lock it is, two of them in <code>t_infomask</code>:</p>
+<ul>
+<li><code>HEAP_XMAX_LOCK_ONLY</code> says this xmax is a locker and the row isn't going anywhere.</li>
+<li><code>HEAP_XMAX_EXCL_LOCK</code> gives the strength: exclusive.</li>
+</ul>
+<p><code>HEAP_KEYS_UPDATED</code> in <code>t_infomask2</code> is set even though nothing was updated. A lock always sets at least one of the two <code>t_infomask</code> bits, which leaves three patterns for four strengths, so this bit does double duty: it separates <code>FOR UPDATE</code> from <code>FOR NO KEY UPDATE</code>. It is the same bit a key-column <code>UPDATE</code> or a <code>DELETE</code> sets, which is why <code>FOR UPDATE</code> conflicts with the key-share locks foreign keys take.</p>
+<p>The <code>HEAP_XMAX_INVALID</code> hint no longer applies, yet the row is still readable from session A:</p>
+<pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="sql"><span class="giallo-l"><span style="color: #F97583;">SELECT owner</span><span>, balance </span><span style="color: #F97583;">FROM</span><span> lock_demo </span><span style="color: #F97583;">WHERE</span><span> id </span><span style="color: #F97583;">=</span><span style="color: #79B8FF;"> 1</span><span>;</span></span></code></pre><pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="plain"><span class="giallo-l"><span> owner | balance</span></span>
+<span class="giallo-l"><span>-------+---------</span></span>
+<span class="giallo-l"><span> alice |  100.00</span></span>
+<span class="giallo-l"><span>(1 row)</span></span></code></pre>
+<p>A reader checks visibility, sees <code>HEAP_XMAX_LOCK_ONLY</code>, and treats the row as live without even looking at whether 768 committed. Readers never wait for row locks in any case, because snapshot visibility decides what they see; what the bit does is keep the row alive after the locker commits. Without it, a committed lock-only xmax would read as a committed delete.</p>
+<p>Now look at what the lock manager knows about all this, asked from session B itself:</p>
+<pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="sql"><span class="giallo-l"><span style="color: #6A737D;">-- session B, still inside the open transaction</span></span>
+<span class="giallo-l"><span style="color: #F97583;">SELECT</span><span> locktype, relation::regclass </span><span style="color: #F97583;">AS</span><span> relation, mode, granted</span></span>
+<span class="giallo-l"><span style="color: #F97583;">FROM</span><span> pg_locks </span><span style="color: #F97583;">WHERE</span><span> pid </span><span style="color: #F97583;">=</span><span> pg_backend_pid()</span><span style="color: #F97583;"> ORDER BY</span><span> locktype;</span></span></code></pre><pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="plain"><span class="giallo-l"><span>   locktype    |    relation    |      mode       | granted</span></span>
+<span class="giallo-l"><span>---------------+----------------+-----------------+---------</span></span>
+<span class="giallo-l"><span> relation      | lock_demo      | RowShareLock    | t</span></span>
+<span class="giallo-l"><span> relation      | pg_locks       | AccessShareLock | t</span></span>
+<span class="giallo-l"><span> relation      | lock_demo_pkey | RowShareLock    | t</span></span>
+<span class="giallo-l"><span> transactionid |                | ExclusiveLock   | t</span></span>
+<span class="giallo-l"><span> virtualxid    |                | ExclusiveLock   | t</span></span>
+<span class="giallo-l"><span>(5 rows)</span></span></code></pre><div class="sidenote">
+The <code>transactionid</code> lock is the queue. Every transaction that has an xid holds an <code>ExclusiveLock</code> on it until it ends. Anyone who needs to wait for that transaction, for any row it has locked, requests a <code>ShareLock</code> on the same xid and blocks.
+</div>
+<p>There is no entry for row 1, because the row lock exists only in the tuple header. A second session that wants the row finds 768 in <code>t_xmax</code>, sees it is still in progress, and waits on the transaction ID lock instead.</p>
+<h2 id="the-stamp-outlives-the-lock">The stamp outlives the lock<a class="zola-anchor" href="#the-stamp-outlives-the-lock" aria-label="Anchor link for: the-stamp-outlives-the-lock"></a>
+</h2>
+<p>Commit session B and read the page again:</p>
+<pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="sql"><span class="giallo-l"><span style="color: #F97583;">SELECT</span><span> lp, t_xmin, t_xmax, t_ctid,</span></span>
+<span class="giallo-l"><span>       (heap_tuple_infomask_flags(t_infomask, t_infomask2)).raw_flags</span></span>
+<span class="giallo-l"><span style="color: #F97583;">FROM</span><span> heap_page_items(get_raw_page(</span><span style="color: #9ECBFF;">&#39;lock_demo&#39;</span><span>, </span><span style="color: #79B8FF;">0</span><span>));</span></span></code></pre><pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="plain"><span class="giallo-l"><span> lp | t_xmin | t_xmax | t_ctid |                                            raw_flags</span></span>
+<span class="giallo-l"><span>----+--------+--------+--------+--------------------------------------------------------------------------------------------------</span></span>
+<span class="giallo-l"><span>  1 |    767 |    768 | (0,1)  | {HEAP_HASVARWIDTH,HEAP_XMAX_EXCL_LOCK,HEAP_XMAX_LOCK_ONLY,HEAP_XMIN_COMMITTED,HEAP_KEYS_UPDATED}</span></span>
+<span class="giallo-l"><span>  2 |    767 |      0 | (0,2)  | {HEAP_HASVARWIDTH,HEAP_XMIN_COMMITTED,HEAP_XMAX_INVALID}</span></span>
+<span class="giallo-l"><span>  3 |    767 |      0 | (0,3)  | {HEAP_HASVARWIDTH,HEAP_XMIN_COMMITTED,HEAP_XMAX_INVALID}</span></span>
+<span class="giallo-l"><span>(3 rows)</span></span></code></pre>
+<p>Nothing changed. I'd assumed commit would tidy the tuple up, but <code>COMMIT</code> doesn't revisit the pages a transaction locked; that would mean remembering every one of them. The lock is released because 768 is no longer in progress, and anybody who looks at the row will work that out for themselves by checking the transaction's status. The stamp sits there until something that cares about xmax comes past:</p>
+<pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="sql"><span class="giallo-l"><span>VACUUM lock_demo;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #F97583;">SELECT</span><span> lp, t_xmin, t_xmax, t_ctid,</span></span>
+<span class="giallo-l"><span>       (heap_tuple_infomask_flags(t_infomask, t_infomask2)).raw_flags</span></span>
+<span class="giallo-l"><span style="color: #F97583;">FROM</span><span> heap_page_items(get_raw_page(</span><span style="color: #9ECBFF;">&#39;lock_demo&#39;</span><span>, </span><span style="color: #79B8FF;">0</span><span>));</span></span></code></pre><pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="plain"><span class="giallo-l"><span> lp | t_xmin | t_xmax | t_ctid |                                                     raw_flags</span></span>
+<span class="giallo-l"><span>----+--------+--------+--------+--------------------------------------------------------------------------------------------------------------------</span></span>
+<span class="giallo-l"><span>  1 |    767 |    768 | (0,1)  | {HEAP_HASVARWIDTH,HEAP_XMAX_EXCL_LOCK,HEAP_XMAX_LOCK_ONLY,HEAP_XMIN_COMMITTED,HEAP_XMAX_INVALID,HEAP_KEYS_UPDATED}</span></span>
+<span class="giallo-l"><span>  2 |    767 |      0 | (0,2)  | {HEAP_HASVARWIDTH,HEAP_XMIN_COMMITTED,HEAP_XMAX_INVALID}</span></span>
+<span class="giallo-l"><span>  3 |    767 |      0 | (0,3)  | {HEAP_HASVARWIDTH,HEAP_XMIN_COMMITTED,HEAP_XMAX_INVALID}</span></span>
+<span class="giallo-l"><span>(3 rows)</span></span></code></pre>
+<p>VACUUM checks lock-only xmax values too, finds 768 finished, and sets the hint, which is enough to tell every future visitor to ignore the rest of the bits. The next locker overwrites them.</p>
+<h2 id="four-modes-four-bit-patterns">Four modes, four bit patterns<a class="zola-anchor" href="#four-modes-four-bit-patterns" aria-label="Anchor link for: four-modes-four-bit-patterns"></a>
+</h2>
+<p>PostgreSQL has four row lock strengths, encoded in three bits across the two infomask fields. Repeat the experiment with each of the other three modes, one per row, each in its own transaction that session B holds open while session A reads the page, then commits before the next:</p>
+<pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="sql"><span class="giallo-l"><span style="color: #6A737D;">-- session B, one at a time, each in its own open transaction</span></span>
+<span class="giallo-l"><span style="color: #F97583;">SELECT</span><span> id </span><span style="color: #F97583;">FROM</span><span> lock_demo </span><span style="color: #F97583;">WHERE</span><span> id </span><span style="color: #F97583;">=</span><span style="color: #79B8FF;"> 2</span><span style="color: #F97583;"> FOR NO KEY UPDATE</span><span>;   </span><span style="color: #6A737D;">-- xid 769</span></span>
+<span class="giallo-l"><span style="color: #F97583;">SELECT</span><span> id </span><span style="color: #F97583;">FROM</span><span> lock_demo </span><span style="color: #F97583;">WHERE</span><span> id </span><span style="color: #F97583;">=</span><span style="color: #79B8FF;"> 3</span><span style="color: #F97583;"> FOR</span><span> SHARE;           </span><span style="color: #6A737D;">-- xid 770</span></span>
+<span class="giallo-l"><span style="color: #F97583;">SELECT</span><span> id </span><span style="color: #F97583;">FROM</span><span> lock_demo </span><span style="color: #F97583;">WHERE</span><span> id </span><span style="color: #F97583;">=</span><span style="color: #79B8FF;"> 1</span><span style="color: #F97583;"> FOR KEY</span><span> SHARE;       </span><span style="color: #6A737D;">-- xid 771</span></span></code></pre><pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="plain"><span class="giallo-l"><span> lp | t_xmax |                                   raw_flags</span></span>
+<span class="giallo-l"><span>----+--------+--------------------------------------------------------------------------------</span></span>
+<span class="giallo-l"><span>  2 |    769 | {HEAP_HASVARWIDTH,HEAP_XMAX_EXCL_LOCK,HEAP_XMAX_LOCK_ONLY,HEAP_XMIN_COMMITTED}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span> lp | t_xmax |                                              raw_flags</span></span>
+<span class="giallo-l"><span>----+--------+------------------------------------------------------------------------------------------------------</span></span>
+<span class="giallo-l"><span>  3 |    770 | {HEAP_HASVARWIDTH,HEAP_XMAX_KEYSHR_LOCK,HEAP_XMAX_EXCL_LOCK,HEAP_XMAX_LOCK_ONLY,HEAP_XMIN_COMMITTED}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span> lp | t_xmax |                                    raw_flags</span></span>
+<span class="giallo-l"><span>----+--------+----------------------------------------------------------------------------------</span></span>
+<span class="giallo-l"><span>  1 |    771 | {HEAP_HASVARWIDTH,HEAP_XMAX_KEYSHR_LOCK,HEAP_XMAX_LOCK_ONLY,HEAP_XMIN_COMMITTED}</span></span></code></pre>
+<p>The <code>FOR KEY SHARE</code> lock on row 1 overwrote the stale <code>FOR UPDATE</code> stamp completely. Side by side:</p>
+<table><thead><tr><th>SQL lock mode</th><th style="text-align: center"><code>KEYSHR_LOCK</code></th><th style="text-align: center"><code>EXCL_LOCK</code></th><th style="text-align: center"><code>KEYS_UPDATED</code></th><th>Taken implicitly by</th></tr></thead><tbody>
+<tr><td><code>FOR KEY SHARE</code></td><td style="text-align: center">1</td><td style="text-align: center">0</td><td style="text-align: center">0</td><td>foreign key checks</td></tr>
+<tr><td><code>FOR SHARE</code></td><td style="text-align: center">1</td><td style="text-align: center">1</td><td style="text-align: center">0</td><td>nothing</td></tr>
+<tr><td><code>FOR NO KEY UPDATE</code></td><td style="text-align: center">0</td><td style="text-align: center">1</td><td style="text-align: center">0</td><td><code>UPDATE</code> that leaves key columns alone</td></tr>
+<tr><td><code>FOR UPDATE</code></td><td style="text-align: center">0</td><td style="text-align: center">1</td><td style="text-align: center">1</td><td><code>UPDATE</code> of a key column, <code>DELETE</code></td></tr>
+</tbody></table>
+<p>The source calls the <code>FOR SHARE</code> combination <code>HEAP_XMAX_SHR_LOCK</code>, but it is not a separate bit. In practice, the last column explains most row-lock behaviour: every <code>UPDATE</code> that does not touch a key column (a column under a unique index that a foreign key could reference) takes <code>FOR NO KEY UPDATE</code> on the old row version, and every foreign key check takes <code>FOR KEY SHARE</code>. The two are compatible by design. That's what lets you update a customer's balance while someone else inserts an order for them.</p>
+<p>Which modes block which:</p>
+<table><thead><tr><th>Requested, versus held</th><th style="text-align: center"><code>KEY SHARE</code></th><th style="text-align: center"><code>SHARE</code></th><th style="text-align: center"><code>NO KEY UPDATE</code></th><th style="text-align: center"><code>UPDATE</code></th></tr></thead><tbody>
+<tr><td><code>FOR KEY SHARE</code></td><td style="text-align: center"></td><td style="text-align: center"></td><td style="text-align: center"></td><td style="text-align: center">blocks</td></tr>
+<tr><td><code>FOR SHARE</code></td><td style="text-align: center"></td><td style="text-align: center"></td><td style="text-align: center">blocks</td><td style="text-align: center">blocks</td></tr>
+<tr><td><code>FOR NO KEY UPDATE</code></td><td style="text-align: center"></td><td style="text-align: center">blocks</td><td style="text-align: center">blocks</td><td style="text-align: center">blocks</td></tr>
+<tr><td><code>FOR UPDATE</code></td><td style="text-align: center">blocks</td><td style="text-align: center">blocks</td><td style="text-align: center">blocks</td><td style="text-align: center">blocks</td></tr>
+</tbody></table>
+<p><code>FOR UPDATE</code> conflicts with everything, so a <code>DELETE</code> waits behind a foreign key check but a balance update doesn't. The same conflict applies to explicit locks: an application that runs <code>SELECT ... FOR UPDATE</code> on a parent row before changing a non-key column blocks every child insert that references it. <code>FOR NO KEY UPDATE</code> would have done the job. <code>FOR UPDATE</code> should rarely be anyone's default, and it mostly is only because it's the one everybody remembers. Laurenz Albe covers the consequences in <a rel="external" href="https://www.cybertec-postgresql.com/en/select-for-update-considered-harmful-postgresql/">SELECT FOR UPDATE considered harmful in PostgreSQL</a>.</p>
+<h2 id="two-lockers-the-multixactid">Two lockers: the MultiXactId<a class="zola-anchor" href="#two-lockers-the-multixactid" aria-label="Anchor link for: two-lockers-the-multixactid"></a>
+</h2>
+<p><code>t_xmax</code> is one 32-bit field. Two sessions can hold <code>FOR SHARE</code> on the same row at the same time, and PostgreSQL has to record both. With the three mode transactions committed, take the lock in session B, then in a third session C, and read the page from session A:</p>
+<pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="sql"><span class="giallo-l"><span style="color: #6A737D;">-- session B (xid 772) and session C (xid 773), both left open</span></span>
+<span class="giallo-l"><span style="color: #F97583;">SELECT</span><span> id </span><span style="color: #F97583;">FROM</span><span> lock_demo </span><span style="color: #F97583;">WHERE</span><span> id </span><span style="color: #F97583;">=</span><span style="color: #79B8FF;"> 3</span><span style="color: #F97583;"> FOR</span><span> SHARE;</span></span></code></pre><pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="sql"><span class="giallo-l"><span style="color: #6A737D;">-- session A</span></span>
+<span class="giallo-l"><span style="color: #F97583;">SELECT</span><span> lp, t_xmin, t_xmax, t_ctid,</span></span>
+<span class="giallo-l"><span>       (heap_tuple_infomask_flags(t_infomask, t_infomask2)).raw_flags</span></span>
+<span class="giallo-l"><span style="color: #F97583;">FROM</span><span> heap_page_items(get_raw_page(</span><span style="color: #9ECBFF;">&#39;lock_demo&#39;</span><span>, </span><span style="color: #79B8FF;">0</span><span>));</span></span></code></pre><pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="plain"><span class="giallo-l"><span> lp | t_xmin | t_xmax | t_ctid |                                                        raw_flags</span></span>
+<span class="giallo-l"><span>----+--------+--------+--------+-------------------------------------------------------------------------------------------------------------------------</span></span>
+<span class="giallo-l"><span>  1 |    767 |    771 | (0,1)  | {HEAP_HASVARWIDTH,HEAP_XMAX_KEYSHR_LOCK,HEAP_XMAX_LOCK_ONLY,HEAP_XMIN_COMMITTED}</span></span>
+<span class="giallo-l"><span>  2 |    767 |    769 | (0,2)  | {HEAP_HASVARWIDTH,HEAP_XMAX_EXCL_LOCK,HEAP_XMAX_LOCK_ONLY,HEAP_XMIN_COMMITTED}</span></span>
+<span class="giallo-l"><span>  3 |    767 |      1 | (0,3)  | {HEAP_HASVARWIDTH,HEAP_XMAX_KEYSHR_LOCK,HEAP_XMAX_EXCL_LOCK,HEAP_XMAX_LOCK_ONLY,HEAP_XMIN_COMMITTED,HEAP_XMAX_IS_MULTI}</span></span>
+<span class="giallo-l"><span>(3 rows)</span></span></code></pre>
+<p>Row 3's <code>t_xmax</code> of 1 isn't a transaction ID. <code>HEAP_XMAX_IS_MULTI</code> marks it as a <strong>MultiXactId</strong>, the first this cluster has created, pointing at a member list stored outside the page:</p>
+<pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="sql"><span class="giallo-l"><span style="color: #F97583;">SELECT * FROM</span><span> pg_get_multixact_members(</span><span style="color: #9ECBFF;">&#39;1&#39;</span><span>);</span></span></code></pre><pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="plain"><span class="giallo-l"><span> xid | mode</span></span>
+<span class="giallo-l"><span>-----+------</span></span>
+<span class="giallo-l"><span> 772 | sh</span></span>
+<span class="giallo-l"><span> 773 | sh</span></span>
+<span class="giallo-l"><span>(2 rows)</span></span></code></pre>
+<p>The other <code>mode</code> values are <code>keysh</code>, <code>fornokeyupd</code> and <code>forupd</code> for the remaining lockers, and <code>nokeyupd</code> and <code>upd</code> for members that actually wrote a new row version. The infomask bits on the tuple summarise the strongest mode held by any member, so a compatible locker can be granted without walking the member list; deciding whether to wait still means reading it.</p>
+<p>That structure is on disk, in two directories under the data directory:</p>
+<pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="plain"><span class="giallo-l"><span>$ ls -l $PGDATA/pg_multixact/offsets $PGDATA/pg_multixact/members</span></span>
+<span class="giallo-l"><span>pg_multixact/members:</span></span>
+<span class="giallo-l"><span>-rw------- 1 postgres postgres 8192 Sep 11 21:06 0000</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>pg_multixact/offsets:</span></span>
+<span class="giallo-l"><span>-rw------- 1 postgres postgres 8192 Sep 11 21:06 0000</span></span></code></pre>
+<p><code>offsets</code> maps a MultiXactId to a position in <code>members</code>; <code>members</code> is the flat list of (xid, mode) pairs. Both are SLRU files, the same family as the commit log. <code>offsets</code> grows by one entry per multixact, <code>members</code> by one entry per member.</p>
+<p>Both lockers commit. As with the single-xid case, nothing on the page changes until VACUUM visits:</p>
+<pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="sql"><span class="giallo-l"><span>VACUUM lock_demo;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #F97583;">SELECT</span><span> lp, t_xmin, t_xmax, t_ctid,</span></span>
+<span class="giallo-l"><span>       (heap_tuple_infomask_flags(t_infomask, t_infomask2)).raw_flags</span></span>
+<span class="giallo-l"><span style="color: #F97583;">FROM</span><span> heap_page_items(get_raw_page(</span><span style="color: #9ECBFF;">&#39;lock_demo&#39;</span><span>, </span><span style="color: #79B8FF;">0</span><span>));</span></span></code></pre><pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="plain"><span class="giallo-l"><span> lp | t_xmin | t_xmax | t_ctid |                                 raw_flags</span></span>
+<span class="giallo-l"><span>----+--------+--------+--------+----------------------------------------------------------------------------</span></span>
+<span class="giallo-l"><span>  1 |    767 |      0 | (0,1)  | {HEAP_HASVARWIDTH,HEAP_XMIN_COMMITTED,HEAP_XMIN_INVALID,HEAP_XMAX_INVALID}</span></span>
+<span class="giallo-l"><span>  2 |    767 |      0 | (0,2)  | {HEAP_HASVARWIDTH,HEAP_XMIN_COMMITTED,HEAP_XMIN_INVALID,HEAP_XMAX_INVALID}</span></span>
+<span class="giallo-l"><span>  3 |    767 |      0 | (0,3)  | {HEAP_HASVARWIDTH,HEAP_XMIN_COMMITTED,HEAP_XMIN_INVALID,HEAP_XMAX_INVALID}</span></span>
+<span class="giallo-l"><span>(3 rows)</span></span></code></pre>
+<p>All members finished, none of them an updater, so the multixact carries no information any more. VACUUM replaced row 3's <code>t_xmax</code> with 0 instead of setting a hint. A multixact reference costs more to leave around than a plain xid: resolving it means a lookup in <code>pg_multixact</code>, and the multixact can't be recycled while any tuple points at it. <code>HEAP_XMIN_INVALID</code> next to <code>HEAP_XMIN_COMMITTED</code> means VACUUM also froze the page, which clearing an old multixact forces.</p>
+<h2 id="foreign-keys-take-for-key-share">Foreign keys take FOR KEY SHARE<a class="zola-anchor" href="#foreign-keys-take-for-key-share" aria-label="Anchor link for: foreign-keys-take-for-key-share"></a>
+</h2>
+<p>Inserting into <code>lock_demo_tx</code> locks a parent row without any <code>FOR ...</code> clause in the statement. The foreign key check has to make sure that alice's <code>id</code> still exists and does not change until the insert commits, and it does that by locking the parent row. Start an insert in session B and leave it open:</p>
+<pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="sql"><span class="giallo-l"><span style="color: #6A737D;">-- session B (xid 774)</span></span>
+<span class="giallo-l"><span style="color: #F97583;">BEGIN</span><span>;</span></span>
+<span class="giallo-l"><span style="color: #F97583;">INSERT INTO</span><span> lock_demo_tx (account_id, amount) </span><span style="color: #F97583;">VALUES</span><span> (</span><span style="color: #79B8FF;">1</span><span>, </span><span style="color: #79B8FF;">25</span><span>.</span><span style="color: #79B8FF;">00</span><span>);</span></span></code></pre><pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="sql"><span class="giallo-l"><span style="color: #6A737D;">-- session A</span></span>
+<span class="giallo-l"><span style="color: #F97583;">SELECT</span><span> lp, t_xmin, t_xmax, t_ctid,</span></span>
+<span class="giallo-l"><span>       (heap_tuple_infomask_flags(t_infomask, t_infomask2)).raw_flags</span></span>
+<span class="giallo-l"><span style="color: #F97583;">FROM</span><span> heap_page_items(get_raw_page(</span><span style="color: #9ECBFF;">&#39;lock_demo&#39;</span><span>, </span><span style="color: #79B8FF;">0</span><span>));</span></span></code></pre><pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="plain"><span class="giallo-l"><span> lp | t_xmin | t_xmax | t_ctid |                                             raw_flags</span></span>
+<span class="giallo-l"><span>----+--------+--------+--------+----------------------------------------------------------------------------------------------------</span></span>
+<span class="giallo-l"><span>  1 |    767 |    774 | (0,1)  | {HEAP_HASVARWIDTH,HEAP_XMAX_KEYSHR_LOCK,HEAP_XMAX_LOCK_ONLY,HEAP_XMIN_COMMITTED,HEAP_XMIN_INVALID}</span></span>
+<span class="giallo-l"><span>  2 |    767 |      0 | (0,2)  | {HEAP_HASVARWIDTH,HEAP_XMIN_COMMITTED,HEAP_XMIN_INVALID,HEAP_XMAX_INVALID}</span></span>
+<span class="giallo-l"><span>  3 |    767 |      0 | (0,3)  | {HEAP_HASVARWIDTH,HEAP_XMIN_COMMITTED,HEAP_XMIN_INVALID,HEAP_XMAX_INVALID}</span></span>
+<span class="giallo-l"><span>(3 rows)</span></span></code></pre>
+<p>The foreign key check took a <code>FOR KEY SHARE</code> lock on alice's row, in a table the statement never wrote to.</p>
+<p>Now, still with session B open, update alice's balance from session A, in autocommit mode. Balance is not a key column, so the <code>UPDATE</code> wants <code>FOR NO KEY UPDATE</code>, which doesn't conflict with <code>FOR KEY SHARE</code>:</p>
+<pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="sql"><span class="giallo-l"><span style="color: #6A737D;">-- session A, autocommit (xid 775)</span></span>
+<span class="giallo-l"><span style="color: #F97583;">UPDATE</span><span> lock_demo </span><span style="color: #F97583;">SET</span><span> balance </span><span style="color: #F97583;">=</span><span style="color: #79B8FF;"> 150</span><span>.</span><span style="color: #79B8FF;">00</span><span style="color: #F97583;"> WHERE</span><span> id </span><span style="color: #F97583;">=</span><span style="color: #79B8FF;"> 1</span><span>;</span></span></code></pre><pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="plain"><span class="giallo-l"><span>UPDATE 1</span></span></code></pre><pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="sql"><span class="giallo-l"><span style="color: #F97583;">SELECT</span><span> lp, t_xmin, t_xmax, t_ctid,</span></span>
+<span class="giallo-l"><span>       (heap_tuple_infomask_flags(t_infomask, t_infomask2)).raw_flags</span></span>
+<span class="giallo-l"><span style="color: #F97583;">FROM</span><span> heap_page_items(get_raw_page(</span><span style="color: #9ECBFF;">&#39;lock_demo&#39;</span><span>, </span><span style="color: #79B8FF;">0</span><span>));</span></span></code></pre><pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="plain"><span class="giallo-l"><span> lp | t_xmin | t_xmax | t_ctid |                                                    raw_flags</span></span>
+<span class="giallo-l"><span>----+--------+--------+--------+------------------------------------------------------------------------------------------------------------------</span></span>
+<span class="giallo-l"><span>  1 |    767 |      2 | (0,4)  | {HEAP_HASVARWIDTH,HEAP_XMAX_EXCL_LOCK,HEAP_XMIN_COMMITTED,HEAP_XMIN_INVALID,HEAP_XMAX_IS_MULTI,HEAP_HOT_UPDATED}</span></span>
+<span class="giallo-l"><span>  2 |    767 |      0 | (0,2)  | {HEAP_HASVARWIDTH,HEAP_XMIN_COMMITTED,HEAP_XMIN_INVALID,HEAP_XMAX_INVALID}</span></span>
+<span class="giallo-l"><span>  3 |    767 |      0 | (0,3)  | {HEAP_HASVARWIDTH,HEAP_XMIN_COMMITTED,HEAP_XMIN_INVALID,HEAP_XMAX_INVALID}</span></span>
+<span class="giallo-l"><span>  4 |    775 |    774 | (0,4)  | {HEAP_HASVARWIDTH,HEAP_XMAX_KEYSHR_LOCK,HEAP_XMAX_LOCK_ONLY,HEAP_UPDATED,HEAP_ONLY_TUPLE}</span></span>
+<span class="giallo-l"><span>(4 rows)</span></span></code></pre>
+<p>The old version at line pointer 1 has to record session B's key-share lock and session A's update in one field, so <code>t_xmax</code> became MultiXactId 2:</p>
+<pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="sql"><span class="giallo-l"><span style="color: #F97583;">SELECT * FROM</span><span> pg_get_multixact_members(</span><span style="color: #9ECBFF;">&#39;2&#39;</span><span>);</span></span></code></pre><pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="plain"><span class="giallo-l"><span> xid |   mode</span></span>
+<span class="giallo-l"><span>-----+----------</span></span>
+<span class="giallo-l"><span> 774 | keysh</span></span>
+<span class="giallo-l"><span> 775 | nokeyupd</span></span>
+<span class="giallo-l"><span>(2 rows)</span></span></code></pre>
+<p>With an updater among the members, <code>HEAP_XMAX_LOCK_ONLY</code> is gone and this version has been dead since 775 committed. <code>HEAP_HOT_UPDATED</code> is there because the new version landed on the same page with no index change, the subject of the <a href="/posts/hot-updates/">next chapter</a>.</p>
+<p>The <code>UPDATE</code> carried session B's key-share lock forward to the new version at (0,4), because session B still relies on alice's <code>id</code> not changing and the current row now lives there.</p>
+<p>Try, from session C, to delete alice while the child insert is still uncommitted:</p>
+<pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="sql"><span class="giallo-l"><span style="color: #6A737D;">-- session C</span></span>
+<span class="giallo-l"><span style="color: #F97583;">SET</span><span> statement_timeout </span><span style="color: #F97583;">=</span><span style="color: #9ECBFF;"> &#39;2s&#39;</span><span>;</span></span>
+<span class="giallo-l"><span style="color: #F97583;">DELETE FROM</span><span> lock_demo </span><span style="color: #F97583;">WHERE</span><span> id </span><span style="color: #F97583;">=</span><span style="color: #79B8FF;"> 1</span><span>;</span></span></code></pre><pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="plain"><span class="giallo-l"><span>ERROR:  canceling statement due to statement timeout</span></span>
+<span class="giallo-l"><span>CONTEXT:  while deleting tuple (0,4) in relation &quot;lock_demo&quot;</span></span></code></pre>
+<p><code>DELETE</code> needs <code>FOR UPDATE</code> strength, so it queued behind 774 on (0,4), the version carrying the inherited lock. While it was waiting, <code>pg_locks</code> did show a row, the one exception to it never showing row locks:</p>
+<pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="sql"><span class="giallo-l"><span style="color: #6A737D;">-- session A, while C is waiting</span></span>
+<span class="giallo-l"><span style="color: #F97583;">SELECT</span><span> locktype, </span><span style="color: #F97583;">page</span><span>, tuple, mode, granted </span><span style="color: #F97583;">FROM</span><span> pg_locks </span><span style="color: #F97583;">WHERE</span><span> locktype </span><span style="color: #F97583;">=</span><span style="color: #9ECBFF;"> &#39;tuple&#39;</span><span>;</span></span></code></pre><pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="plain"><span class="giallo-l"><span> locktype | page | tuple |        mode         | granted</span></span>
+<span class="giallo-l"><span>----------+------+-------+---------------------+---------</span></span>
+<span class="giallo-l"><span> tuple    |    0 |     4 | AccessExclusiveLock | t</span></span>
+<span class="giallo-l"><span>(1 row)</span></span></code></pre>
+<p><code>pg_locks</code> shows you what a blocked session is waiting on, never what a session already holds at row level. That's also the answer to "why can't I delete this row, nothing has it locked". Something inserted a child row and hasn't committed yet, and this <code>tuple</code> entry plus the <code>transactionid</code> it is waiting for are the only traces.</p>
+<div class="sidenote">
+A waiter takes a heavyweight <code>tuple</code> lock on the row it is queued for before sleeping on the holder's transaction ID, so that later waiters line up behind it in order rather than racing for the row when the holder finishes. It disappears the moment the waiter gets the row or gives up.
+</div>
+<p>Once session B commits, a delete goes through on a different row to show the last pattern:</p>
+<pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="sql"><span class="giallo-l"><span style="color: #6A737D;">-- session C</span></span>
+<span class="giallo-l"><span style="color: #F97583;">DELETE FROM</span><span> lock_demo </span><span style="color: #F97583;">WHERE</span><span> id </span><span style="color: #F97583;">=</span><span style="color: #79B8FF;"> 2</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #F97583;">SELECT</span><span> lp, t_xmin, t_xmax, t_ctid,</span></span>
+<span class="giallo-l"><span>       (heap_tuple_infomask_flags(t_infomask, t_infomask2)).raw_flags</span></span>
+<span class="giallo-l"><span style="color: #F97583;">FROM</span><span> heap_page_items(get_raw_page(</span><span style="color: #9ECBFF;">&#39;lock_demo&#39;</span><span>, </span><span style="color: #79B8FF;">0</span><span>));</span></span></code></pre><pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="plain"><span class="giallo-l"><span> lp | t_xmin | t_xmax | t_ctid |                                                    raw_flags</span></span>
+<span class="giallo-l"><span>----+--------+--------+--------+------------------------------------------------------------------------------------------------------------------</span></span>
+<span class="giallo-l"><span>  1 |    767 |      2 | (0,4)  | {HEAP_HASVARWIDTH,HEAP_XMAX_EXCL_LOCK,HEAP_XMIN_COMMITTED,HEAP_XMIN_INVALID,HEAP_XMAX_IS_MULTI,HEAP_HOT_UPDATED}</span></span>
+<span class="giallo-l"><span>  2 |    767 |    777 | (0,2)  | {HEAP_HASVARWIDTH,HEAP_XMIN_COMMITTED,HEAP_XMIN_INVALID,HEAP_KEYS_UPDATED}</span></span>
+<span class="giallo-l"><span>  3 |    767 |      0 | (0,3)  | {HEAP_HASVARWIDTH,HEAP_XMIN_COMMITTED,HEAP_XMIN_INVALID,HEAP_XMAX_INVALID}</span></span>
+<span class="giallo-l"><span>  4 |    775 |    774 | (0,4)  | {HEAP_HASVARWIDTH,HEAP_XMAX_KEYSHR_LOCK,HEAP_XMAX_LOCK_ONLY,HEAP_XMIN_COMMITTED,HEAP_UPDATED,HEAP_ONLY_TUPLE}</span></span>
+<span class="giallo-l"><span>(4 rows)</span></span></code></pre>
+<p>A delete sets <code>HEAP_KEYS_UPDATED</code> and no lock bits, because it has to conflict with every lock mode, key share included.</p>
+<h2 id="multixacts-on-disk">Multixacts on disk<a class="zola-anchor" href="#multixacts-on-disk" aria-label="Anchor link for: multixacts-on-disk"></a>
+</h2>
+<p>Every multixact allocated is a permanent record until VACUUM says otherwise, so it matters how many a workload creates. Take a parent table with 20,000 rows and a child table referencing it, in the same shape as before:</p>
+<pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="sql"><span class="giallo-l"><span style="color: #F97583;">CREATE TABLE</span><span style="color: #B392F0;"> mx_demo</span><span> (</span></span>
+<span class="giallo-l"><span>    id </span><span style="color: #F97583;">integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY</span><span>,</span></span>
+<span class="giallo-l"><span style="color: #F97583;">    owner text NOT NULL</span><span>,</span></span>
+<span class="giallo-l"><span>    balance </span><span style="color: #F97583;">numeric</span><span>(</span><span style="color: #79B8FF;">12</span><span>,</span><span style="color: #79B8FF;">2</span><span>)</span></span>
+<span class="giallo-l"><span>);</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #F97583;">CREATE TABLE</span><span style="color: #B392F0;"> mx_child</span><span> (</span></span>
+<span class="giallo-l"><span>    id </span><span style="color: #F97583;">integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY</span><span>,</span></span>
+<span class="giallo-l"><span>    parent_id </span><span style="color: #F97583;">integer NOT NULL REFERENCES</span><span> mx_demo (id)</span></span>
+<span class="giallo-l"><span>);</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #F97583;">INSERT INTO</span><span> mx_demo (</span><span style="color: #F97583;">owner</span><span>, balance)</span></span>
+<span class="giallo-l"><span style="color: #F97583;">SELECT</span><span style="color: #9ECBFF;"> &#39;user_&#39;</span><span style="color: #F97583;"> ||</span><span> i, i </span><span style="color: #F97583;">FROM</span><span style="color: #79B8FF;"> generate_series</span><span>(</span><span style="color: #79B8FF;">1</span><span>, </span><span style="color: #79B8FF;">20000</span><span>) </span><span style="color: #F97583;">AS</span><span> i;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #F97583;">SELECT</span><span> relname, relminmxid </span><span style="color: #F97583;">FROM</span><span> pg_class </span><span style="color: #F97583;">WHERE</span><span> relname </span><span style="color: #F97583;">=</span><span style="color: #9ECBFF;"> &#39;mx_demo&#39;</span><span>;</span></span></code></pre><pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="plain"><span class="giallo-l"><span> relname | relminmxid</span></span>
+<span class="giallo-l"><span>---------+------------</span></span>
+<span class="giallo-l"><span> mx_demo |          3</span></span></code></pre>
+<p><code>relminmxid</code> is the oldest multixact any tuple in this table might still reference. A new table starts at the oldest multixact still in use, which on an idle cluster is the next one to be allocated; after the two created above, that's 3. Now have two transactions insert 5,000 child rows each for the same parents, overlapping in time:</p>
+<pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="sql"><span class="giallo-l"><span style="color: #6A737D;">-- session B (xid 781) and session C (xid 782), both left open</span></span>
+<span class="giallo-l"><span style="color: #6A737D;">-- (778 to 780 went to the DDL above, 776 to the DELETE that timed out)</span></span>
+<span class="giallo-l"><span style="color: #F97583;">BEGIN</span><span>;</span></span>
+<span class="giallo-l"><span style="color: #F97583;">INSERT INTO</span><span> mx_child (parent_id) </span><span style="color: #F97583;">SELECT</span><span> i </span><span style="color: #F97583;">FROM</span><span style="color: #79B8FF;"> generate_series</span><span>(</span><span style="color: #79B8FF;">1</span><span>, </span><span style="color: #79B8FF;">5000</span><span>) </span><span style="color: #F97583;">AS</span><span> i;</span></span></code></pre><pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="sql"><span class="giallo-l"><span style="color: #6A737D;">-- session A</span></span>
+<span class="giallo-l"><span style="color: #F97583;">SELECT</span><span> lp, t_xmax,</span></span>
+<span class="giallo-l"><span>       (heap_tuple_infomask_flags(t_infomask, t_infomask2)).raw_flags</span></span>
+<span class="giallo-l"><span style="color: #F97583;">FROM</span><span> heap_page_items(get_raw_page(</span><span style="color: #9ECBFF;">&#39;mx_demo&#39;</span><span>, </span><span style="color: #79B8FF;">0</span><span>)) </span><span style="color: #F97583;">LIMIT</span><span style="color: #79B8FF;"> 3</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #F97583;">SELECT * FROM</span><span> pg_get_multixact_members(</span><span style="color: #9ECBFF;">&#39;3&#39;</span><span>);</span></span></code></pre><pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="plain"><span class="giallo-l"><span> lp | t_xmax |                                              raw_flags</span></span>
+<span class="giallo-l"><span>----+--------+-----------------------------------------------------------------------------------------------------</span></span>
+<span class="giallo-l"><span>  1 |      3 | {HEAP_HASVARWIDTH,HEAP_XMAX_KEYSHR_LOCK,HEAP_XMAX_LOCK_ONLY,HEAP_XMIN_COMMITTED,HEAP_XMAX_IS_MULTI}</span></span>
+<span class="giallo-l"><span>  2 |      3 | {HEAP_HASVARWIDTH,HEAP_XMAX_KEYSHR_LOCK,HEAP_XMAX_LOCK_ONLY,HEAP_XMIN_COMMITTED,HEAP_XMAX_IS_MULTI}</span></span>
+<span class="giallo-l"><span>  3 |      3 | {HEAP_HASVARWIDTH,HEAP_XMAX_KEYSHR_LOCK,HEAP_XMAX_LOCK_ONLY,HEAP_XMIN_COMMITTED,HEAP_XMAX_IS_MULTI}</span></span>
+<span class="giallo-l"><span>(3 rows)</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span> xid | mode</span></span>
+<span class="giallo-l"><span>-----+-------</span></span>
+<span class="giallo-l"><span> 781 | keysh</span></span>
+<span class="giallo-l"><span> 782 | keysh</span></span>
+<span class="giallo-l"><span>(2 rows)</span></span></code></pre>
+<p>A backend caches the multixacts it created or read in the current transaction (up to 256 entries, dropped at transaction end), so transaction 782 built {781 keysh, 782 keysh} once and reused it for all 5,000 rows. The counters confirm it after a checkpoint:</p>
+<pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="sql"><span class="giallo-l"><span style="color: #F97583;">CHECKPOINT</span><span>;</span></span>
+<span class="giallo-l"><span style="color: #F97583;">SELECT</span><span> next_multixact_id, next_multi_offset </span><span style="color: #F97583;">FROM</span><span> pg_control_checkpoint();</span></span></code></pre><pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="plain"><span class="giallo-l"><span> next_multixact_id | next_multi_offset</span></span>
+<span class="giallo-l"><span>-------------------+-------------------</span></span>
+<span class="giallo-l"><span>                 4 |                 7</span></span></code></pre>
+<p>Offsets start at 1, so six members leave <code>next_multi_offset</code> at 7.</p>
+<p>The expensive shape is the opposite one: a single long transaction holding key-share locks, and many short transactions each adding their own member. Commit session C, keep session B's 5,000-row insert open, and from session C run 5,000 separate one-row inserts, each its own transaction:</p>
+<pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="sql"><span class="giallo-l"><span style="color: #6A737D;">-- session C, autocommit, 5,000 times</span></span>
+<span class="giallo-l"><span style="color: #F97583;">INSERT INTO</span><span> mx_child (parent_id) </span><span style="color: #F97583;">VALUES</span><span> (</span><span style="color: #79B8FF;">1</span><span>);</span></span>
+<span class="giallo-l"><span style="color: #F97583;">INSERT INTO</span><span> mx_child (parent_id) </span><span style="color: #F97583;">VALUES</span><span> (</span><span style="color: #79B8FF;">2</span><span>);</span></span>
+<span class="giallo-l"><span>...</span></span></code></pre><pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="sql"><span class="giallo-l"><span style="color: #F97583;">SELECT * FROM</span><span> pg_get_multixact_members(</span><span style="color: #9ECBFF;">&#39;4&#39;</span><span>);</span></span>
+<span class="giallo-l"><span style="color: #F97583;">SELECT * FROM</span><span> pg_get_multixact_members(</span><span style="color: #9ECBFF;">&#39;5&#39;</span><span>);</span></span></code></pre><pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="plain"><span class="giallo-l"><span> xid | mode</span></span>
+<span class="giallo-l"><span>-----+-------</span></span>
+<span class="giallo-l"><span> 781 | keysh</span></span>
+<span class="giallo-l"><span> 784 | keysh</span></span>
+<span class="giallo-l"><span>(2 rows)</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span> xid | mode</span></span>
+<span class="giallo-l"><span>-----+-------</span></span>
+<span class="giallo-l"><span> 781 | keysh</span></span>
+<span class="giallo-l"><span> 785 | keysh</span></span>
+<span class="giallo-l"><span>(2 rows)</span></span></code></pre>
+<p>Each short transaction forms a new member set with 781, so each row gets a new multixact (783 went to a stray statement):</p>
+<pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="sql"><span class="giallo-l"><span style="color: #F97583;">CHECKPOINT</span><span>;</span></span>
+<span class="giallo-l"><span style="color: #F97583;">SELECT</span><span> next_multixact_id, next_multi_offset </span><span style="color: #F97583;">FROM</span><span> pg_control_checkpoint();</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #F97583;">SELECT</span><span> pg_size_pretty(</span><span style="color: #79B8FF;">sum</span><span>(</span><span style="color: #F97583;">size</span><span>)) </span><span style="color: #F97583;">AS</span><span> members_size</span></span>
+<span class="giallo-l"><span style="color: #F97583;">FROM</span><span> pg_ls_dir(</span><span style="color: #9ECBFF;">&#39;pg_multixact/members&#39;</span><span>) f, pg_stat_file(</span><span style="color: #9ECBFF;">&#39;pg_multixact/members/&#39;</span><span style="color: #F97583;"> ||</span><span> f) s;</span></span></code></pre><pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="plain"><span class="giallo-l"><span> next_multixact_id | next_multi_offset</span></span>
+<span class="giallo-l"><span>-------------------+-------------------</span></span>
+<span class="giallo-l"><span>              5004 |             10007</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span> members_size</span></span>
+<span class="giallo-l"><span>--------------</span></span>
+<span class="giallo-l"><span> 56 kB</span></span></code></pre>
+<p>A long-running transaction that touches many parent rows, alongside a steady stream of short inserts, produces exactly this. A common source is a nightly batch job holding key-share locks on a hot reference table while the application keeps inserting. At roughly five bytes per member, the hard limit of 2<sup>32</sup> members works out to about 20 GB.</p>
+<p>Multixact IDs are 32-bit counters like transaction IDs, and they wrap around the same way:</p>
+<pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="sql"><span class="giallo-l"><span style="color: #F97583;">SELECT</span><span> relname, relminmxid, mxid_age(relminmxid)</span></span>
+<span class="giallo-l"><span style="color: #F97583;">FROM</span><span> pg_class </span><span style="color: #F97583;">WHERE</span><span> relname </span><span style="color: #F97583;">=</span><span style="color: #9ECBFF;"> &#39;mx_demo&#39;</span><span>;</span></span></code></pre><pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="plain"><span class="giallo-l"><span> relname | relminmxid | mxid_age</span></span>
+<span class="giallo-l"><span>---------+------------+----------</span></span>
+<span class="giallo-l"><span> mx_demo |          3 |     5001</span></span></code></pre>
+<p><code>mxid_age</code> is how far the counter has run ahead of the oldest multixact the table still references. VACUUM advances <code>relminmxid</code> the same way it advances <code>relfrozenxid</code>, by removing or replacing old multixacts in tuple headers, and it has its own set of thresholds for when to do so:</p>
+<pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="sql"><span class="giallo-l"><span style="color: #F97583;">SELECT name</span><span>, setting </span><span style="color: #F97583;">FROM</span><span> pg_settings </span><span style="color: #F97583;">WHERE name LIKE</span><span style="color: #9ECBFF;"> &#39;%multixact%age&#39;</span><span>;</span></span></code></pre><pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="plain"><span class="giallo-l"><span>                name                 |  setting</span></span>
+<span class="giallo-l"><span>-------------------------------------+------------</span></span>
+<span class="giallo-l"><span> autovacuum_multixact_freeze_max_age | 400000000</span></span>
+<span class="giallo-l"><span> vacuum_multixact_failsafe_age       | 1600000000</span></span>
+<span class="giallo-l"><span> vacuum_multixact_freeze_min_age     | 5000000</span></span>
+<span class="giallo-l"><span> vacuum_multixact_freeze_table_age   | 150000000</span></span></code></pre>
+<p>These mirror the transaction ID settings but track a separate counter, so a database can be nowhere near xid wraparound and still hit <code>autovacuum_multixact_freeze_max_age</code>. Autovacuum then starts an anti-wraparound vacuum you didn't schedule, on a table whose <code>n_dead_tup</code> is zero, which is confusing the first time you see it. Once session B commits, freezing clears it:</p>
+<pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="sql"><span class="giallo-l"><span>VACUUM FREEZE mx_demo;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #F97583;">SELECT</span><span> relname, relminmxid, mxid_age(relminmxid)</span></span>
+<span class="giallo-l"><span style="color: #F97583;">FROM</span><span> pg_class </span><span style="color: #F97583;">WHERE</span><span> relname </span><span style="color: #F97583;">=</span><span style="color: #9ECBFF;"> &#39;mx_demo&#39;</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #F97583;">SELECT</span><span> lp, t_xmax,</span></span>
+<span class="giallo-l"><span>       (heap_tuple_infomask_flags(t_infomask, t_infomask2)).raw_flags</span></span>
+<span class="giallo-l"><span style="color: #F97583;">FROM</span><span> heap_page_items(get_raw_page(</span><span style="color: #9ECBFF;">&#39;mx_demo&#39;</span><span>, </span><span style="color: #79B8FF;">0</span><span>)) </span><span style="color: #F97583;">LIMIT</span><span style="color: #79B8FF;"> 3</span><span>;</span></span></code></pre><pre class="giallo" style="color: #E1E4E8; background-color: #24292E;" ><code data-lang="plain"><span class="giallo-l"><span> relname | relminmxid | mxid_age</span></span>
+<span class="giallo-l"><span>---------+------------+----------</span></span>
+<span class="giallo-l"><span> mx_demo |       5004 |        0</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span> lp | t_xmax |                                 raw_flags</span></span>
+<span class="giallo-l"><span>----+--------+----------------------------------------------------------------------------</span></span>
+<span class="giallo-l"><span>  1 |      0 | {HEAP_HASVARWIDTH,HEAP_XMIN_COMMITTED,HEAP_XMIN_INVALID,HEAP_XMAX_INVALID}</span></span>
+<span class="giallo-l"><span>  2 |      0 | {HEAP_HASVARWIDTH,HEAP_XMIN_COMMITTED,HEAP_XMIN_INVALID,HEAP_XMAX_INVALID}</span></span>
+<span class="giallo-l"><span>  3 |      0 | {HEAP_HASVARWIDTH,HEAP_XMIN_COMMITTED,HEAP_XMIN_INVALID,HEAP_XMAX_INVALID}</span></span>
+<span class="giallo-l"><span>(3 rows)</span></span></code></pre>
+<p>The files in <code>pg_multixact</code> don't shrink yet. They are truncated once every database's <code>datminmxid</code> has moved past a segment. On this cluster that has not happened. <code>datminmxid</code> is the minimum <code>relminmxid</code> over a database's tables, and the system catalogs still carry the 1 they got from initdb, in every database including this one. Then there's <code>template0</code>, not connectable by default, whose value moves only when autovacuum's wraparound pass gets around to it.</p>
+<div class="callout">
+<strong>The multixact members limit</strong><br>
+When the 2<sup>32</sup> member slots run out, any statement that needs a new multixact fails with <code>multixact "members" limit exceeded</code>. Autovacuum starts freezing multixacts more aggressively once half the space is used. On a system with many foreign key lockers, watch <code>next_multi_offset</code> in <code>pg_control_checkpoint()</code>, not just <code>next_multixact_id</code>.
+</div>
+
+        </div>
+        
+
+        <footer class="post-footer">
+            
+
+            
+
+            
+<div class="newsletter-widget">
+    <h3>Subscribe to the boringSQL newsletter</h3>
+    <p>At most one email per month. Unsubscribe anytime.</p>
+    <form action="https://buttondown.com/api/emails/embed-subscribe/boringsql"
+          method="post" target="popupwindow">
+        <div class="newsletter-form">
+            <input type="email" name="email" placeholder="your@email.com" required />
+            <button type="submit">Subscribe</button>
+        </div>
+    </form>
+</div>
+
+
+
+            
+            <ul class="post-tags">
+                
+                
+                
+                
+                
+                <li><a href="https://boringsql.com/tags/internals/">internals</a></li>
+                
+                
+                
+                
+                <li><a href="https://boringsql.com/tags/deep-dive/">deep-dive</a></li>
+                
+                
+            </ul>
+            
+
+            
+            
+
+
+<nav class="paginav">
+    
+    <a class="prev" href="https://boringsql.com/posts/unbearable-lightness-of-one-more-index/">
+        <span class="title">← Previous</span>
+        <span>The unbearable lightness of one more index</span>
+    </a>
+    
+    
+</nav>
+
+
+            
+        </footer>
+    </article>
+
+    <aside class="article-sidebar">
+        
+<section class="events-section">
+    <div class="events-header">
+        <h3>📅 Upcoming Events</h3>
+        <p>Join me at these PostgreSQL meetups to chat about databases, SQL, and all things data</p>
+    </div>
+    <ul class="events-list">
+        
+        <li class="event-item">
+            <time class="event-date">24 Sep 26</time>
+            <a href="https://luma.com/w1rf4nms" target="_blank" rel="noopener" class="event-link">
+                <span class="event-name">
+                    boringSQL Live #4: Agentic coding, schema is not enough
+                    
+                    <span class="event-tag event-tag-hosting">hosting</span>
+                    
+                </span>
+                
+                <span class="event-location">Online</span>
+                
+            </a>
+        </li>
+        
+        <li class="event-item">
+            <time class="event-date">1 Oct 26</time>
+            <a href="https://www.meetup.com/postgres-meetup-for-all/events/316404999/" target="_blank" rel="noopener" class="event-link">
+                <span class="event-name">
+                    DIY Postgres Branching, Postgres Meetup for All
+                    
+                    <span class="event-tag event-tag-speaking">speaking</span>
+                    
+                </span>
+                
+                <span class="event-location">Online</span>
+                
+            </a>
+        </li>
+        
+        <li class="event-item">
+            <time class="event-date">20 - 23 Oct 26</time>
+            <a href="https://2026.pgconf.eu/" target="_blank" rel="noopener" class="event-link">
+                <span class="event-name">
+                    pgConf EU 2026, Valencia
+                    
+                    <span class="event-tag event-tag-speaking">speaking</span>
+                    
+                </span>
+                
+            </a>
+        </li>
+        
+    </ul>
+    
+    <div class="events-footer">
+        <a href="/talks/" class="talks-archive-link">View past talks and slides →</a>
+    </div>
+    
+</section>
+
+
+    </aside>
+</div>
+
+
+    </main>
+    
+    <footer class="footer">
+    <span>&copy; 2024&ndash;2026 <a href="https://boringsql.com">boringSQL</a>, site by <a href="https://clusterity.com/">Clusterity s.r.o.</a> &middot; <a href="/changelog/">Changelog</a> &middot; <a href="/privacy/">Privacy Policy</a></span>
+</footer>
+
+
+<a href="#top" aria-label="go to top" title="Go to Top (Alt + G)" id="top-link" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 6" fill="currentColor">
+        <path d="M12 6H0l6-6z" />
+    </svg>
+</a>
+
+
+<script>
+    let menu = document.getElementById('menu')
+    if (menu) {
+        menu.scrollLeft = localStorage.getItem("menu-scroll-position");
+        menu.onscroll = function () {
+            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+        }
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            var id = this.getAttribute("href").substr(1);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
+            }
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+
+
+<script>
+    var mybutton = document.getElementById("top-link");
+    window.onscroll = function () {
+        if (document.body.scrollTop > 800 || document.documentElement.scrollTop > 800) {
+            mybutton.style.visibility = "visible";
+            mybutton.style.opacity = "1";
+        } else {
+            mybutton.style.visibility = "hidden";
+            mybutton.style.opacity = "0";
+        }
+    };
+
+</script>
+
+
+
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        if (document.body.classList.contains("dark")) {
+            document.body.classList.remove('dark');
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            document.body.classList.add('dark');
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+
+
+<script>
+    // Mobile hamburger menu
+    const menuToggle = document.getElementById('menu-toggle');
+    const nav = document.querySelector('.header .nav');
+    if (menuToggle && nav) {
+        menuToggle.addEventListener('click', () => {
+            const isOpen = nav.classList.toggle('open');
+            menuToggle.classList.toggle('open', isOpen);
+            menuToggle.setAttribute('aria-expanded', isOpen);
+        });
+    }
+
+    // Navigation dropdown functionality
+    document.querySelectorAll('.nav-dropdown').forEach(dropdown => {
+        const toggle = dropdown.querySelector('.nav-dropdown-toggle');
+
+        toggle.addEventListener('click', (e) => {
+            e.preventDefault();
+            const isOpen = dropdown.classList.contains('open');
+
+            // Close all other dropdowns
+            document.querySelectorAll('.nav-dropdown.open').forEach(d => {
+                d.classList.remove('open');
+                d.querySelector('.nav-dropdown-toggle').setAttribute('aria-expanded', 'false');
+            });
+
+            // Toggle current dropdown
+            if (!isOpen) {
+                dropdown.classList.add('open');
+                toggle.setAttribute('aria-expanded', 'true');
+            }
+        });
+    });
+
+    // Close dropdown when clicking outside
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('.nav-dropdown')) {
+            document.querySelectorAll('.nav-dropdown.open').forEach(d => {
+                d.classList.remove('open');
+                d.querySelector('.nav-dropdown-toggle').setAttribute('aria-expanded', 'false');
+            });
+        }
+    });
+</script>
+
+<script>
+    document.querySelectorAll('pre > code').forEach((codeblock) => {
+        const container = codeblock.parentNode.parentNode;
+
+        const copybutton = document.createElement('button');
+        copybutton.classList.add('copy-code');
+        copybutton.innerText = 'copy';
+        function copyingDone() {
+            copybutton.innerText = 'copied!';
+            setTimeout(() => {
+                copybutton.innerText = 'copy';
+            }, 2000);
+        }
+
+        copybutton.addEventListener('click', (cb) => {
+            if ('clipboard' in navigator) {
+                var content = codeblock.textContent;
+                if(codeblock.firstChild.tagName == 'TABLE') {
+                    content = Array(...codeblock.firstChild.getElementsByTagName('span')).map((span) => { return span.textContent; }).join('');
+                }
+                navigator.clipboard.writeText(content);
+                copyingDone();
+                return;
+            }
+
+            const range = document.createRange();
+            range.selectNodeContents(codeblock);
+            const selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+            try {
+                document.execCommand('copy');
+                copyingDone();
+            } catch (e) { };
+            selection.removeRange(range);
+        });
+
+        if (container.classList.contains("highlight")) {
+            container.appendChild(copybutton);
+        } else if (container.parentNode.firstChild == container) {
+            // td containing LineNos
+        } else if (codeblock.parentNode.parentNode.parentNode.parentNode.parentNode.nodeName == "TABLE") {
+            // table containing LineNos and code
+            codeblock.parentNode.parentNode.parentNode.parentNode.parentNode.appendChild(copybutton);
+        } else {
+            // code blocks not having highlight as parent class
+            codeblock.parentNode.appendChild(copybutton);
+        }
+    });
+</script>
+
+
+    
+</body>
+</html>

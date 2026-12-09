@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>DocumentDB 1.0 is here · DocumentDB</title>
+    <meta name="description" content="The first generally available release of DocumentDB, the MIT-licensed, MongoDB-compatible document database built on PostgreSQL.">
+    
+    <meta name="keywords" content="DocumentDB, 1.0, Release">
+    
+    <meta name="theme-color" content="#09090b">
+    <link rel="canonical" href="https://documentdb.io/blogs/posts/documentdb-1-0/">
+
+    
+    
+    
+    <meta property="og:site_name" content="DocumentDB">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="DocumentDB 1.0 is here">
+    <meta property="og:description" content="The first generally available release of DocumentDB, the MIT-licensed, MongoDB-compatible document database built on PostgreSQL.">
+    <meta property="og:url" content="https://documentdb.io/blogs/posts/documentdb-1-0/">
+    <meta property="og:image" content="https://documentdb.io/images/social-card.png">
+    
+    <meta property="article:published_time" content="2026-10-19T07:01:02+00:00">
+    
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="DocumentDB 1.0 is here">
+    <meta name="twitter:description" content="The first generally available release of DocumentDB, the MIT-licensed, MongoDB-compatible document database built on PostgreSQL.">
+    <meta name="twitter:image" content="https://documentdb.io/images/social-card.png">
+
+    <link rel="alternate" type="application/atom+xml" title="DocumentDB Blog" href="/blogs/feed.xml">
+    <link rel="stylesheet" href="documentdb_blog.css">
+  </head>
+  <body>
+    
+    
+    
+    
+    
+    
+    
+
+    
+    
+    
+    
+    
+    
+
+    
+
+    
+    <div class="site-shell">
+      <a class="release-bar" href="/v1/">
+        <span class="release-bar__badge">New</span>
+        <strong>DocumentDB 1.0 is here.</strong>
+        <span class="release-bar__link">See what's new <span aria-hidden="true">&rarr;</span></span>
+      </a>
+      <header class="site-header">
+        <div class="site-header__inner">
+          <a class="site-brand" href="/">
+            <img class="site-brand__logo" src="/images/DocumentDB Logo - background removed.png" alt="" width="48" height="48">
+            <span>DocumentDB</span>
+          </a>
+          
+          <nav class="site-nav-wrap" aria-label="Primary">
+            <div class="site-nav">
+      <a href="/">Home</a>
+      <a href="https://github.com/documentdb/documentdb" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="https://discord.gg/vH7bYu524D" target="_blank" rel="noopener noreferrer">Discord</a>
+      <a href="/docs">Docs</a>
+      <a href="/packages">Download</a>
+      <a href="https://github.com/Azure/documentdb-agent-kit" target="_blank" rel="noopener noreferrer">Agent-Kit</a>
+      <a href="/kubernetes-operator">K8s Operator</a>
+      <a href="/blogs/" aria-current="page">Blogs</a>
+    </div>
+            <details class="site-menu">
+              <summary class="site-menu__toggle" aria-label="Navigation menu">
+                <svg class="site-menu__icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
+                </svg>
+                <svg class="site-menu__icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6 6 18" />
+                </svg>
+              </summary>
+              <div class="site-menu__links">
+      <a href="/">Home</a>
+      <a href="https://github.com/documentdb/documentdb" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="https://discord.gg/vH7bYu524D" target="_blank" rel="noopener noreferrer">Discord</a>
+      <a href="/docs">Docs</a>
+      <a href="/packages">Download</a>
+      <a href="https://github.com/Azure/documentdb-agent-kit" target="_blank" rel="noopener noreferrer">Agent-Kit</a>
+      <a href="/kubernetes-operator">K8s Operator</a>
+      <a href="/blogs/" aria-current="page">Blogs</a>
+    </div>
+            </details>
+          </nav>
+        </div>
+      </header>
+
+      <main class="blog-main">
+        
+
+<article class="blog-post">
+  <p class="blog-post__back">
+    <a href="/blogs/">&larr; Back to all blog posts</a>
+  </p>
+
+  <header class="blog-post__header">
+    <p class="blog-post__eyebrow">DocumentDB Blog</p>
+    <h1 class="blog-post__title">DocumentDB 1.0 is here</h1>
+
+    <div class="blog-post__meta">
+      <time datetime="2026-10-19T07:01:02+00:00">October 19, 2026</time>
+      <span>DocumentDB team</span>
+    </div>
+
+    
+      <p class="blog-post__lead">The first generally available release of DocumentDB, the MIT-licensed, MongoDB-compatible document database built on PostgreSQL.</p>
+    
+
+    
+      <div class="blog-post__tags">
+        
+          <span class="blog-post__tag">DocumentDB</span>
+        
+          <span class="blog-post__tag">1.0</span>
+        
+          <span class="blog-post__tag">Release</span>
+        
+      </div>
+    
+  </header>
+
+  
+
+  <div class="blog-post__content-shell">
+    <div class="blog-post__content">
+      <p>DocumentDB 1.0 is available today. It is the first generally available release of DocumentDB: an MIT-licensed document database that speaks the MongoDB wire protocol and stores native BSON in PostgreSQL. Most MongoDB drivers, tools and queries work against it unchanged, and the data lives in a database you can run, inspect and operate like any other PostgreSQL deployment.</p>
+
+<p>The <a href="https://github.com/documentdb/documentdb/releases/tag/v1.0-0">v1.0-0 release</a> is the same code as the second release candidate, which the community tested over the past weeks. Thank you to everyone who installed an RC, ran a workload against it and filed what they found.</p>
+
+<h2 id="whats-in-10">What’s in 1.0</h2>
+
+<p>1.0 is a stabilization release. Most of the work since v0.117 makes existing behavior correct and safe under load, rather than adding surface area. Among the <a href="https://github.com/documentdb/documentdb/blob/v1.0-0/CHANGELOG.md">changes in this release</a>:</p>
+
+<ul>
+  <li><strong>Security fixes.</strong> <code class="language-plaintext highlighter-rouge">find</code> and <code class="language-plaintext highlighter-rouge">aggregate</code> with <code class="language-plaintext highlighter-rouge">batchSize: 0</code> now run the permission check, <code class="language-plaintext highlighter-rouge">$merge</code> and <code class="language-plaintext highlighter-rouge">$out</code> require write permission on their target collection, and <code class="language-plaintext highlighter-rouge">createUser</code> and <code class="language-plaintext highlighter-rouge">updateUser</code> reject passwords that fail SASLprep.</li>
+  <li><strong>Stability.</strong> Fixes for backend crashes in <code class="language-plaintext highlighter-rouge">$getField</code>/<code class="language-plaintext highlighter-rouge">$setField</code>, <code class="language-plaintext highlighter-rouge">$firstN</code>/<code class="language-plaintext highlighter-rouge">$lastN</code> and <code class="language-plaintext highlighter-rouge">$documents</code> inside <code class="language-plaintext highlighter-rouge">$facet</code>, a deadlock between concurrent <code class="language-plaintext highlighter-rouge">dropIndexes</code>, and several RUM index vacuum and ordered-scan issues. The gateway now returns specific, retryable error codes instead of <code class="language-plaintext highlighter-rouge">InternalError</code> and exits with an error instead of panicking when PostgreSQL is unreachable at startup.</li>
+  <li><strong>Collation, opt-in.</strong> With <code class="language-plaintext highlighter-rouge">documentdb_core.enableCollation</code> on, more operators honor collation, including <code class="language-plaintext highlighter-rouge">count</code>, the <code class="language-plaintext highlighter-rouge">$stdDevPop</code>, <code class="language-plaintext highlighter-rouge">$stdDevSamp</code>, <code class="language-plaintext highlighter-rouge">$median</code> and <code class="language-plaintext highlighter-rouge">$percentile</code> accumulators, and the symbol BSON type. Collation is off by default, and <code class="language-plaintext highlighter-rouge">distinct</code>, <code class="language-plaintext highlighter-rouge">findAndModify</code> and <code class="language-plaintext highlighter-rouge">update</code> don’t support it yet; see the <a href="https://documentdb.io/docs/getting-started/release-notes-1.0/#known-issues">known issues</a>.</li>
+  <li><strong>Geospatial.</strong> <code class="language-plaintext highlighter-rouge">$near</code>, <code class="language-plaintext highlighter-rouge">$nearSphere</code> and <code class="language-plaintext highlighter-rouge">$geoNear</code> no longer fail on nearly coincident points or at longitude -180 on a <code class="language-plaintext highlighter-rouge">2dsphere</code> index.</li>
+</ul>
+
+<h2 id="get-documentdb-10">Get DocumentDB 1.0</h2>
+
+<ul>
+  <li><strong>Docker</strong>, on Linux, macOS or Windows: <code class="language-plaintext highlighter-rouge">ghcr.io/documentdb/documentdb/documentdb-local</code> with tags <code class="language-plaintext highlighter-rouge">pg15-1.0.0</code> through <code class="language-plaintext highlighter-rouge">pg18-1.0.0</code>; <code class="language-plaintext highlighter-rouge">latest</code> is PostgreSQL 17. Start with the <a href="https://documentdb.io/docs/getting-started/docker/">Docker Quick Start</a>.</li>
+  <li><strong>Linux packages</strong> for Ubuntu 24.04 and EL9 on PostgreSQL 17 or 18, amd64 or arm64, from the documentdb.io APT and YUM repositories or the clean-host installer. See <a href="https://documentdb.io/packages/">Install DocumentDB</a>.</li>
+  <li>The <strong>DocumentDB extension for Visual Studio Code 1.0</strong> sets up DocumentDB Local for you. <a href="/blogs/posts/documentdb-for-vs-code-1-0/">Read about the release</a>.</li>
+  <li><strong>Kubernetes</strong>: the DocumentDB Kubernetes Operator 1.0.0 is generally available alongside the engine. See <a href="/blogs/posts/kubernetes-operator-versioning/">DocumentDB 1.0 on Kubernetes</a>.</li>
+</ul>
+
+<h2 id="usage-telemetry-in-the-container-image">Usage telemetry in the container image</h2>
+
+<p>Starting with 1.0, the <code class="language-plaintext highlighter-rouge">documentdb-local</code> container image sends usage telemetry by default: the image version, operating system and CPU architecture, once at startup and then hourly. It never sends your data, queries, names or credentials. The data goes to <a href="https://scarf.sh">Scarf</a>, which sees the network address each request comes from, so don’t assume it is anonymous.</p>
+
+<p>To turn it off, add <code class="language-plaintext highlighter-rouge">-e DOCUMENTDB_USAGE_TELEMETRY=false</code> (or <code class="language-plaintext highlighter-rouge">-e DO_NOT_TRACK=1</code>) to <code class="language-plaintext highlighter-rouge">docker run</code>. The Linux packages, the extensions and the gateway collect nothing. The <a href="https://github.com/documentdb/documentdb/blob/v1.0-0/documentdb-local/PRIVACY.md">privacy statement</a> has the details.</p>
+
+<h2 id="upgrading">Upgrading</h2>
+
+<ul>
+  <li><strong>Linux packages from v0.116 or v0.117</strong> upgrade in place. Upgrade the whole stack together, then update the extensions in every database that has DocumentDB. Follow <a href="https://documentdb.io/docs/linux-packages/#upgrading">Upgrading</a>.</li>
+  <li><strong>Containers</strong>: a 1.0 image started on an existing data volume does not update the DocumentDB schema in it (<a href="https://github.com/documentdb/documentdb/issues/773">documentdb#773</a>). Start 1.0 on a new volume and reload your data; see <a href="https://documentdb.io/docs/documentdb-local/#upgrading-the-image">Upgrading the image</a>.</li>
+  <li><strong>Release candidates</strong> have no upgrade path. Move RC hosts and volumes to a clean install of 1.0.</li>
+</ul>
+
+<p>The <a href="https://documentdb.io/docs/getting-started/release-notes-1.0/#upgrading">1.0 release notes</a> cover every upgrade path and the <a href="https://documentdb.io/docs/getting-started/release-notes-1.0/#known-issues">known issues</a>. The <a href="https://github.com/documentdb/documentdb/releases/tag/v1.0-0">v1.0-0 release</a> has the packages and checksums.</p>
+
+<h2 id="whats-next">What’s next</h2>
+
+<p>With 1.0 out, the project plans a long-term support track alongside a development track for 1.1 and beyond. The <a href="/blogs/posts/versioning/">proposed policy</a> is still under discussion in <a href="https://github.com/documentdb/documentdb/pull/597">documentdb/documentdb#597</a>.</p>
+
+<p>Try 1.0 with a workload that matters to you, and tell us what you find on <a href="https://github.com/documentdb/documentdb/issues">GitHub</a> or <a href="https://discord.gg/vH7bYu524D">Discord</a>.</p>
+
+    </div>
+  </div>
+</article>
+
+      </main>
+
+      <footer class="site-footer">
+        <div class="site-footer__inner">
+          Copyright © DocumentDB a Series of LF Projects, LLC. For web site terms of use, trademark policy and other project policies please see https://lfprojects.org.
+        </div>
+      </footer>
+    </div>
+    
+    <script>
+      (function () {
+        var menu = document.querySelector(".site-menu");
+        if (!menu) return;
+        function close() { menu.open = false; }
+        menu.addEventListener("keydown", function (event) {
+          if (event.key === "Escape" && menu.open) {
+            close();
+            menu.querySelector("summary").focus();
+          }
+        });
+        // Safari blurs to nothing when a link is clicked, so only close once focus lands outside
+        document.addEventListener("focusin", function (event) {
+          if (menu.open && !menu.contains(event.target)) close();
+        });
+        menu.querySelector(".site-menu__links").addEventListener("click", function (event) {
+          if (event.target.closest("a")) close();
+        });
+        window.addEventListener("pageshow", close);
+      })();
+    </script>
+  
+<!-- clean_read test harness -->
+<script>
+window.chrome = {runtime:{onMessage:{addListener(fn){window.__crListener=fn;}}}};
+window.__crToggle = function(){ window.__crListener({type:"CLEAN_READ_TOGGLE"}, null, function(){}); };
+</script>
+<script src="http://127.0.0.1:8642/lib/readability.js"></script>
+<script src="http://127.0.0.1:8642/lib/highlight.min.js"></script>
+<script src="http://127.0.0.1:8642/content.js"></script>
+<link rel="stylesheet" href="http://127.0.0.1:8642/styles/clean.css">
+<link rel="stylesheet" href="http://127.0.0.1:8642/styles/content.css">
+<link rel="stylesheet" href="http://127.0.0.1:8642/styles/highlight-github.css">
+</body>
+</html>

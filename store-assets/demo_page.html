@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>5 个救命级的 Git 命令：误删分支、错误提交都不怕 - 码农加油站</title>
+<script>window.chrome={runtime:{onMessage:{addListener(fn){window.__crListener=fn;}}}};window.__crToggle=function(){window.__crListener({type:"CLEAN_READ_TOGGLE"},null,function(){});};</script>
+<link rel="stylesheet" href="../styles/clean.css?v=demo1">
+<link rel="stylesheet" href="../styles/content.css?v=demo1">
+<link rel="stylesheet" href="../styles/highlight-github.css">
+<script src="../lib/readability.js"></script>
+<script src="../lib/highlight.min.js"></script>
+<script src="../lib/hl-bash.min.js"></script>
+<script src="../content.js?v=demo1"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #eef1f5; font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; color: #26303b; }
+  a { color: #2563eb; text-decoration: none; }
+  /* 顶部导航 */
+  .site-nav { background: #fff; border-bottom: 1px solid #e2e8f0; padding: 0 32px; height: 56px;
+    display: flex; align-items: center; gap: 28px; position: sticky; top: 0; z-index: 5; }
+  .site-nav .logo { font-weight: 700; font-size: 18px; color: #0f172a; }
+  .site-nav a { font-size: 14px; color: #475569; }
+  .site-nav .search { margin-left: auto; border: 1px solid #cbd5e1; border-radius: 6px;
+    padding: 6px 12px; font-size: 13px; color: #94a3b8; width: 180px; }
+  .banner-ad { background: linear-gradient(90deg, #ede9fe, #dbeafe); color: #5b21b6;
+    text-align: center; padding: 9px; font-size: 13px; }
+  .layout { max-width: 1120px; margin: 0 auto; display: grid;
+    grid-template-columns: 1fr 300px; gap: 28px; padding: 28px 20px 60px; }
+  /* 正文 */
+  .post { background: #fff; border-radius: 10px; padding: 36px 40px; border: 1px solid #e6eaf0; }
+  .post h1 { font-size: 25px; line-height: 1.45; color: #101828; margin-bottom: 12px; }
+  .post .meta { font-size: 13px; color: #8a94a6; margin-bottom: 26px; }
+  .post h2 { font-size: 18px; margin: 30px 0 12px; color: #16213a; }
+  .post p { margin: 12px 0; line-height: 1.9; font-size: 15.5px; }
+  .post ul, .post ol { margin: 12px 0 12px 24px; line-height: 1.9; font-size: 15.5px; }
+  .post blockquote { border-left: 4px solid #cbd5e1; background: #f4f6f9; color: #5a6676;
+    padding: 10px 16px; margin: 14px 0; font-size: 14.5px; }
+  .post code { font-family: Consolas, "Cascadia Mono", Menlo, monospace; }
+  .post pre { background: #0f172a; color: #e2e8f0; border-radius: 10px; padding: 18px 22px;
+    overflow-x: auto; font-size: 13.5px; line-height: 1.75; margin: 16px 0; }
+  .post pre .cm { color: #7c8db0; }
+  .post-comments { background: #fff; border: 1px solid #e6eaf0; border-radius: 10px;
+    margin-top: 24px; padding: 24px 28px; }
+  .post-comments h3 { font-size: 16px; margin-bottom: 14px; }
+  .post-comments .c { border-top: 1px solid #eef2f7; padding: 12px 0; font-size: 14px; }
+  .post-comments .c b { color: #334155; }
+  .post-comments .c span { color: #8a94a6; font-size: 12.5px; margin-left: 8px; }
+  /* 侧栏 */
+  .sidebar > div { background: #fff; border: 1px solid #e6eaf0; border-radius: 10px;
+    padding: 18px 20px; margin-bottom: 20px; }
+  .sidebar h4 { font-size: 14.5px; margin-bottom: 12px; color: #1e293b; }
+  .sidebar ul { list-style: none; }
+  .sidebar li { font-size: 13.5px; padding: 7px 0; border-bottom: 1px dashed #eef2f7; color: #475569; }
+  .ad-card { text-align: center; }
+  .ad-card .box { background: #fef3c7; border-radius: 8px; padding: 26px 10px; color: #92400e;
+    font-size: 13px; }
+  .tags a { display: inline-block; background: #f1f5f9; border-radius: 999px; padding: 3px 12px;
+    font-size: 12px; color: #64748b; margin: 0 6px 6px 0; }
+</style>
+</head>
+<body>
+<nav class="site-nav">
+  <span class="logo">🛠️ 码农加油站</span>
+  <a href="#">首页</a><a href="#">专栏</a><a href="#">课程</a><a href="#">面试题库</a><a href="#">关于我们</a>
+  <span class="search">🔍 搜索文章…</span>
+</nav>
+<div class="banner-ad">🎉 年度会员限时 5 折！解锁全部付费专栏与视频课程，点击抢购 →</div>
+
+<div class="layout">
+  <main>
+    <article id="post">
+      <div class="post">
+        <h1>5 个救命级的 Git 命令：误删分支、错误提交都不怕</h1>
+        <div class="meta">作者：码农老王 · 2026-08-18 09:30 · 阅读 48219 · 分类：工具</div>
+
+        <p>每个用 Git 的人都有过手抖的瞬间：<code>git reset --hard</code> 敲下去的半秒后想起里面还有没提交的代码，或者把还没合并的分支 <code>git branch -D</code> 掉了。好消息是：在 Git 里，几乎没有什么操作是真正"找不回来"的。下面这 5 个命令，建议背下来。</p>
+
+        <h2>1. commit 错了想撤回：git reset --soft</h2>
+        <p>提交信息写错、漏加了文件，只想撤销这次提交、保留修改：</p>
+        <pre><code class="language-bash">git reset --soft HEAD~1   <span class="cm"># 撤销上一次提交，改动全部回到暂存区</span></code></pre>
+        <blockquote>记住口诀：--soft 留改动，--mixed 清暂存，--hard 全清空（慎用！）。</blockquote>
+
+        <h2>2. 误删了分支：git reflog 找回</h2>
+        <p>分支删了不要慌，<code>reflog</code> 里记录着 HEAD 的每一次移动：</p>
+        <pre><code class="language-bash">git reflog
+<span class="cm"># 3f2a1c4 (HEAD -> main) HEAD@{0}: reset: moving to HEAD~1</span>
+<span class="cm"># 9d8e7f6 HEAD@{1}: commit: 修复登录超时的边界情况   ← 要找的提交</span>
+
+git branch recovered 9d8e7f6   <span class="cm"># 以该提交为起点重建分支</span></code></pre>
+
+        <h2>3. 把当前改动"存档"去救火：git stash</h2>
+        <p>线上炸了要立刻切分支修 bug，但手上的活写了一半：</p>
+        <pre><code class="language-bash">git stash push -m "正在做的导出功能"
+git checkout hotfix/login-500
+<span class="cm"># ……修完 bug 回来……</span>
+git checkout feature/export
+git stash pop   <span class="cm"># 改动原样回到工作区</span></code></pre>
+
+        <h2>4. 挑选性合并：git cherry-pick</h2>
+        <p>只想把某个分支上的一个提交带过来，不必合并整个分支：</p>
+        <pre><code class="language-bash">git cherry-pick 9d8e7f6   <span class="cm"># 把指定提交应用到当前分支</span></code></pre>
+
+        <h2>5. 终极后悔药：git revert</h2>
+        <p>已经推送到远端的提交，不要用 reset 回退（会改写历史），用 revert 生成一个"反向提交"：</p>
+        <pre><code class="language-bash">git revert HEAD   <span class="cm"># 安全地撤销最近一次提交，可正常推送</span></code></pre>
+
+        <h2>小结</h2>
+        <ul>
+          <li>没推送的提交出问题：<code>reset</code> 系列</li>
+          <li>已推送的提交出问题：<code>revert</code></li>
+          <li>什么都没了：先 <code>reflog</code>，Git 几乎从不真正丢数据</li>
+        </ul>
+        <p>建议把本文加入书签——你总会用上其中一条的。</p>
+      </div>
+
+      <div class="post-comments">
+        <h3>评论 (23)</h3>
+        <div class="c"><b>凌晨四点的键盘</b><span>2 小时前</span><br>上周刚用 reflog 救回三天的活，这文章应该早发一周！</div>
+        <div class="c"><b>雪梨不吃梨</b><span>5 小时前</span><br>cherry-pick 那个太常用了，感谢整理。</div>
+        <div class="c"><b>freebug2020</b><span>昨天</span><br>建议再来一篇：误操作 rm -rf 之后……（并不是）</div>
+      </div>
+    </article>
+  </main>
+
+  <aside class="sidebar">
+    <div>
+      <h4>🔥 推荐阅读</h4>
+      <ul>
+        <li>· Docker 入门：一小时跑起你的第一个容器</li>
+        <li>· MySQL 索引失效的 10 个经典场景</li>
+        <li>· 写给前端的 Nginx 极简指南</li>
+        <li>· Redis 缓存三大问题：穿透/击穿/雪崩</li>
+      </ul>
+    </div>
+    <div class="ad-card">
+      <h4>📢 广告</h4>
+      <div class="box">云服务器 2 核 4G<br>首年 ¥99/年<br><b>立即抢购 →</b></div>
+    </div>
+    <div>
+      <h4>标签云</h4>
+      <div class="tags"><a href="#">Git</a><a href="#">工具</a><a href="#">效率</a><a href="#">后端</a><a href="#">版本控制</a></div>
+    </div>
+  </aside>
+</div>
+</body>
+</html>

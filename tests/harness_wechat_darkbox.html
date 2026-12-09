@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<!-- 
+  复现 & 回归 harness：《PostgreSQL 的 2026 与下一个十年》黑底白字 h2 消失问题
+  使用插件【真实文件】：styles/clean.css + lib/readability.js + lib/highlight.min.js + content.js
+  通过 window.chrome 假壳截获消息监听器来驱动真实 toggle()。
+  打开本文件后点面板按钮分步执行；结果同时写入面板与 console。
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<title>harness: 微信黑底标题对比度保护</title>
+<link rel="stylesheet" href="../styles/clean.css">
+<script>
+  // 假 chrome 壳：截获 content.js 注册的 onMessage 监听器，供 harness 调用真实 toggle
+  window.chrome = { runtime: { onMessage: { addListener(fn) { window.__crListener = fn; } } } };
+  window.__crToggle = function () {
+    window.__crListener({ type: "CLEAN_READ_TOGGLE" }, null, function () {});
+  };
+</script>
+<script src="../lib/readability.js"></script>
+<script src="../lib/highlight.min.js"></script>
+<script src="../content.js"></script>
+<style>
+  #cr-harness-panel { position: fixed; top: 8px; right: 8px; z-index: 2147483647;
+    background: #111; color: #0f0; font: 12px/1.5 Consolas, monospace; padding: 10px;
+    width: 480px; max-height: 92vh; overflow: auto; border-radius: 8px; }
+  #cr-harness-panel button { margin: 2px 4px 6px 0; padding: 4px 8px; cursor: pointer; }
+  #cr-harness-panel .pass { color: #4f4; } #cr-harness-panel .fail { color: #f55; }
+</style>
+</head>
+<body>
+
+<main id="js_content" style="max-width: 677px; margin: 0 auto; padding: 24px 16px;">
+  <section style="margin: 34px 0px 18px;padding: 10px 14px;background: rgb(17, 17, 17);border-left: 4px solid rgb(23, 130, 92);border-radius: 6px;font-size: 18px;line-height: 1.4;font-weight: 700;color: rgb(255, 255, 255);"><span leaf="">前言</span></section>
+  <p style="margin: 0 0 18px;font-size: 15px;line-height: 1.9;color: #161616;text-align: left;"><span leaf="">前阵子看到 Datadog 发了一篇文章，叫&nbsp;</span><strong style="font-weight: 700;color: #17825c;"><span leaf="">The State of Postgres in 2026</span></strong><span leaf="">。只有 15% 的生产实例启用了&nbsp;</span><code style="font-family: Consolas, monospace;font-size: 13px;padding: 2px 8px;border-radius: 4px;background: #f2f4f7;color: #0f6cbd;background-color: #f2f4f7;"><span leaf="">statement_timeout</span></code><span leaf="">。</span></p>
+  <h2 id="h2-datadog" style="margin: 34px 0 18px;padding: 10px 14px;background: #111111;border-left: 4px solid #17825c;border-radius: 6px;font-size: 18px;line-height: 1.4;font-weight: 700;color: #ffffff;background-color: #111111;"><span leaf="">Datadog 看到了什么？</span></h2>
+  <p style="margin: 0 0 18px;font-size: 15px;line-height: 1.9;color: #161616;text-align: left;"><span leaf="">报告里有几组数字挺扎眼。按照 Datadog 的统计，PostgreSQL 的使用比例还在涨。</span></p>
+
+  <h2 style="margin: 34px 0 18px;padding: 10px 14px;background: #111111;border-left: 4px solid #17825c;border-radius: 6px;font-size: 18px;line-height: 1.4;font-weight: 700;color: #ffffff;background-color: #111111;"><span leaf="">会用 PostgreSQL，不等于用好 PostgreSQL</span></h2>
+
+  <!-- 通用场景：深底 div 容器（非标题），内部白字段落/链接/加粗/行内码/表格 -->
+  <div id="dark-div" style="background:#191919;padding:16px;border-radius:8px;color:#ffffff;">
+    <p style="margin:0 0 12px;color:#ffffff;"><span leaf="">深底容器里的白字段落。</span></p>
+    <p style="margin:0 0 12px;color:#ffffff;"><span leaf="">带 </span><a href="#" style="color:#7cc4ff;"><span leaf="">一个链接</span></a><span> 和 </span><strong style="color:#ffffff;">白色加粗</strong><span leaf="">，半透明底行内码 </span><code style="background:rgba(255,255,255,0.12);color:#ffffff;padding:2px 6px;border-radius:4px;">dark_code</code><span leaf="">，实底行内码 </span><code id="chip-in-dark" style="background:#f2f4f7;color:#0f6cbd;padding:2px 6px;border-radius:4px;">light_chip</code><span leaf="">。</span></p>
+    <table style="width:100%;border-collapse:collapse;"><thead><tr><th style="padding:4px 8px;">指标</th><th style="padding:4px 8px;">占比</th></tr></thead><tbody><tr><td style="padding:4px 8px;">生产实例</td><td style="padding:4px 8px;">60%</td></tr><tr><td style="padding:4px 8px;">启用超时</td><td style="padding:4px 8px;">15%</td></tr></tbody></table>
+  </div>
+
+  <!-- 回归场景 1：深底代码块 —— 插件必须照常接管成浅底深字，guard 不得锁死 -->
+  <pre id="dark-pre" style="background:#1a1a1a;color:#f8f8f2;padding:12px;border-radius:6px;overflow:auto;"><code>SELECT version(), now();
+SHOW data_directory;</code></pre>
+
+  <!-- 回归场景 2：浅灰底 section —— 插件深字可读，guard 不应介入 -->
+  <section id="light-section" style="background:#f2f4f7;padding:12px;border-radius:6px;color:#161616;"><span leaf="">浅灰底提示块，深色文字。</span></section>
+</main>
+
+<!-- 面板挂在 documentElement 上，hideNonArticleSubtree 只走 body，不会把它藏掉 -->
+<div id="cr-harness-panel">
+  <b>黑底标题对比度 harness</b><br>
+  <button onclick="baseline()">1 基线（未激活）</button>
+  <button onclick="runActivate()">2 激活+断言</button>
+  <button onclick="runDeactivate()">3 还原+断言</button>
+  <pre id="cr-harness-out"></pre>
+</div>
+
+<script>
+"use strict";
+const $ = (s) => document.querySelector(s);
+function out() { return document.getElementById("cr-harness-out"); }
+function log(line, cls) {
+  const span = document.createElement("span");
+  span.className = cls || "";
+  span.textContent = line + "\n";
+  out().appendChild(span);
+}
+function cs(el, prop) { return getComputedStyle(el).getPropertyValue(prop); }
+function parseC(s) {
+  const m = /rgba?\(([^)]+)\)/.exec(s || "");
+  if (!m) return null;
+  const p = m[1].split(",").map((x) => parseFloat(x));
+  return p.length < 4 ? p.concat([1]) : p;
+}
+function luminance(c) { return (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255; }
+function contrast(el) {
+  const f = parseC(cs(el, "color"));
+  let n = el, bg = null;
+  while (n) {
+    const b = parseC(cs(n, "background-color"));
+    if (b && b[3] >= 0.5) { bg = b; break; }
+    n = n.parentElement;
+  }
+  if (!bg) bg = [255, 255, 255, 1];
+  const l1 = luminance(f) + 0.05, l2 = luminance(bg) + 0.05;
+  return Math.max(l1, l2) / Math.min(l1, l2);
+}
+const results = [];
+function check(name, cond, detail) {
+  results.push({ name, pass: !!cond });
+  log((cond ? "✓ PASS " : "✗ FAIL ") + name + (detail ? "  [" + detail + "]" : ""), cond ? "pass" : "fail");
+}
+function render() {
+  const fails = results.filter((r) => !r.pass).length;
+  log("—— 合计 " + (results.length - fails) + "/" + results.length + " 通过 ——", fails ? "fail" : "pass");
+  console.table(results);
+}
+
+const h2 = $("#h2-datadog");
+const h2StyleBefore = h2.getAttribute("style");   // 原始内联样式，退出后必须原样
+
+function baseline() {
+  results.length = 0; out().textContent = "";
+  check("基线 h2 白字", parseC(cs(h2, "color"))[0] === 255, cs(h2, "color"));
+  check("基线 h2 黑底", cs(h2, "background-color") === "rgb(17, 17, 17)", cs(h2, "background-color"));
+  render();
+}
+
+function runActivate() {
+  results.length = 0; out().textContent = "";
+  window.__crToggle();
+  if (!window.__cleanReadActive) { check("激活成功", false); render(); return; }
+  check("激活成功", true);
+
+  // 1) 黑底白字 h2：字色锁白 + 底色锁黑
+  check("h2 字色仍为白", parseC(cs(h2, "color"))[0] === 255, cs(h2, "color"));
+  check("h2 底色仍为黑", cs(h2, "background-color") === "rgb(17, 17, 17)", cs(h2, "background-color"));
+  check("h2 对比度足够", contrast(h2) >= 5, contrast(h2).toFixed(2));
+  check("h2 字色锁定为 inline !important",
+    h2.style.getPropertyPriority("color") === "important", h2.getAttribute("style"));
+
+  // 2) 前言深底 section（rgb 写法）
+  const sec = $("#js_content > section");
+  check("前言 section 白字黑底",
+    parseC(cs(sec, "color"))[0] === 255 && cs(sec, "background-color") === "rgb(17, 17, 17)",
+    cs(sec, "color") + " / " + cs(sec, "background-color"));
+
+  // 3) 深底 div：容器+内部白字全部保住
+  const darkDiv = $("#dark-div");
+  const dp = darkDiv.querySelector("p");
+  const da = darkDiv.querySelector("a");
+  check("深底 div 底色保住", cs(darkDiv, "background-color") === "rgb(25, 25, 25)", cs(darkDiv, "background-color"));
+  check("深底 div 内段落白字", parseC(cs(dp, "color"))[0] === 255, cs(dp, "color"));
+  check("深底 div 内链接色保住", cs(da, "color") === "rgb(124, 196, 255)", cs(da, "color"));
+  check("深底 div 内 strong 白字",
+    parseC(cs(darkDiv.querySelector("strong"), "color"))[0] === 255,
+    cs(darkDiv.querySelector("strong"), "color"));
+  check("深底 div 内行内码白字",
+    parseC(cs(darkDiv.querySelector("code"), "color"))[0] === 255,
+    cs(darkDiv.querySelector("code"), "color"));
+  check("深底 div 实底行内码保住作者配色",
+    cs($("#chip-in-dark"), "background-color") === "rgb(242, 244, 247)" &&
+    cs($("#chip-in-dark"), "color") === "rgb(15, 108, 189)",
+    cs($("#chip-in-dark"), "background-color") + " / " + cs($("#chip-in-dark"), "color"));
+  check("深底 div 对比度足够", contrast(dp) >= 5, contrast(dp).toFixed(2));
+
+  // 3.5) 深底 div 内表格：插件强刷的表头浅底/斑马纹被透明化，白字在深底上可读
+  const th = darkDiv.querySelector("th");
+  const td = darkDiv.querySelector("td");
+  check("深底内表头底色透明化", parseC(cs(th.parentElement, "background-color"))[3] === 0,
+    cs(th.parentElement, "background-color"));
+  check("深底内斑马纹行底色透明化", parseC(cs(td.parentElement, "background-color"))[3] === 0,
+    cs(td.parentElement, "background-color"));
+  check("深底内表头/单元格白字",
+    parseC(cs(th, "color"))[0] === 255 && parseC(cs(td, "color"))[0] === 255,
+    cs(th, "color") + " / " + cs(td, "color"));
+  check("深底内表格文字对比度足够", contrast(th) >= 5 && contrast(td) >= 5,
+    contrast(th).toFixed(2) + " / " + contrast(td).toFixed(2));
+
+  // 4) 回归：深底 pre 仍被插件接管成浅底深字（guard 不得锁 pre）
+  const pre = $("#dark-pre");
+  check("深底 pre 被插件接管为浅底", cs(pre, "background-color") === "rgb(246, 248, 250)", cs(pre, "background-color"));
+  check("pre 内 code 深字", luminance(parseC(cs(pre.querySelector("code"), "color"))) < 0.5,
+    cs(pre.querySelector("code"), "color"));
+
+  // 5) 回归：浅灰 section 未被锁定（无 inline important 背景），深字可读
+  const lightSec = $("#light-section");
+  check("浅灰 section 无锁定背景", lightSec.style.getPropertyPriority("background-color") === "",
+    lightSec.getAttribute("style"));
+  check("浅灰 section 深字", luminance(parseC(cs(lightSec, "color"))) < 0.5, cs(lightSec, "color"));
+
+  // 6) 回归：普通净化行为不变 —— 白底上的强制深字/加粗深字
+  const strong = $("#js_content > p strong");
+  check("白底 strong 被插件深色接管", cs(strong, "color") === "rgb(31, 35, 40)", cs(strong, "color"));
+  const normalP = $("#js_content > p");
+  check("白底 p 深字", cs(normalP, "color") === "rgb(36, 41, 47)", cs(normalP, "color"));
+  const chip = $("#js_content > p code");
+  check("白底行内码 chip 深字", luminance(parseC(cs(chip, "color"))) < 0.5, cs(chip, "color"));
+  render();
+}
+
+function runDeactivate() {
+  results.length = 0; out().textContent = "";
+  window.__crToggle();
+  check("退出成功", !window.__cleanReadActive);
+  // 退出是整体替换 documentElement（快照克隆），必须重新查询节点
+  const h2Now = document.getElementById("h2-datadog");
+  check("还原后 h2 内联样式零残留", h2Now.getAttribute("style") === h2StyleBefore,
+    h2Now.getAttribute("style"));
+  check("还原后 h2 白字", parseC(cs(h2Now, "color"))[0] === 255, cs(h2Now, "color"));
+  render();
+}
+</script>
+</body>
+</html>

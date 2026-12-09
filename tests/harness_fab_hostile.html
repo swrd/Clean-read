@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>FAB hostile-button-CSS harness</title>
+<!-- 复现：宿主站点给 button 的全局样式把插件通栏按钮撑高 -->
+<link rel="stylesheet" href="../styles/content.css">
+<style>
+  body { font-family: sans-serif; max-width: 760px; margin: 40px auto; }
+  /* 模拟站点的设计系统按钮规则（非 !important，与常见站点一致） */
+  button { height: 52px; min-height: 44px; line-height: 40px; }
+</style>
+<script>
+window.chrome = { runtime: { onMessage: { addListener(fn) { window.__crListener = fn; } } } };
+</script>
+</head>
+<body>
+<article>
+  <h1>Hostile button CSS harness</h1>
+  <p>Paragraph to make the article detector happy. Enough text here to be picked as the article root for the cleaning pipeline.</p>
+  <p>Second paragraph with a bit more content so text density scoring works fine.</p>
+</article>
+<script>
+function callToggle() { window.__crListener({ type: "CLEAN_READ_TOGGLE" }, null, function () {}); }
+window.addEventListener("load", () => setTimeout(callToggle, 50));
+</script>
+<script src="../content.js"></script>
+</body>
+</html>

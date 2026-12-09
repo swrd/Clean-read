@@ -1,0 +1,349 @@
+{
+  "theme": "light",
+  "root": "article#__clean_read_root__",
+  "rootChain": [
+    "article#__clean_read_root__",
+    "main.col.col--9.col--offset-1",
+    "div.row",
+    "div.container.margin-vert--lg",
+    "div#__docusaurus_skipToContent_fallback.theme-layout-main.main-wrapper.mainWrapper_z2l0",
+    "div#__docusaurus"
+  ],
+  "rootContainsH1": true,
+  "h1Visible": true,
+  "rootTextLen": 28769,
+  "blocks": {
+    "p": {
+      "total": 39,
+      "visible": 37
+    },
+    "h2": {
+      "total": 10,
+      "visible": 9
+    },
+    "h3": {
+      "total": 5,
+      "visible": 5
+    },
+    "pre": {
+      "total": 1,
+      "visible": 1
+    },
+    "li": {
+      "total": 102,
+      "visible": 42
+    },
+    "table": {
+      "total": 3,
+      "visible": 1
+    },
+    "img": {
+      "total": 11,
+      "visible": 6
+    },
+    "sup": {
+      "total": 39,
+      "visible": 0
+    }
+  },
+  "hiddenTopLevel": [
+    {
+      "node": "footer.docusaurus-mt-lg",
+      "textLen": 75
+    },
+    {
+      "node": "button.zoom_lfgq",
+      "textLen": 1
+    },
+    {
+      "node": "button.zoom_lfgq",
+      "textLen": 1
+    },
+    {
+      "node": "button.zoom_lfgq",
+      "textLen": 1
+    },
+    {
+      "node": "button.zoom_lfgq",
+      "textLen": 1
+    },
+    {
+      "node": "button.zoom_lfgq",
+      "textLen": 1
+    }
+  ],
+  "contrast": {
+    "h1": {
+      "sel": "h1",
+      "node": "h1.title_f1Hy",
+      "visible": true,
+      "color": "rgb(31, 35, 40)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImg": "none",
+      "fs": "29.75px",
+      "opacity": "1"
+    },
+    ".pgai-lede": {
+      "sel": ".pgai-lede",
+      "node": "p.pgai-lede",
+      "visible": true,
+      "color": "rgb(36, 41, 47)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImg": "none",
+      "fs": "19px",
+      "opacity": "1"
+    },
+    "main header time": {
+      "sel": "main header time",
+      "node": "time",
+      "visible": true,
+      "color": "rgb(96, 103, 112)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImg": "none",
+      "fs": "13px",
+      "opacity": "1"
+    },
+    ".authorDetails_lV9A small": {
+      "sel": ".authorDetails_lV9A small",
+      "node": "small.authorTitle_nd0D",
+      "visible": true,
+      "color": "rgb(36, 41, 47)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImg": "none",
+      "fs": "11.2px",
+      "opacity": "1"
+    },
+    "figcaption.caption_wPN8": {
+      "sel": "figcaption.caption_wPN8",
+      "node": "figcaption.caption_wPN8",
+      "visible": true,
+      "color": "rgb(110, 119, 129)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImg": "none",
+      "fs": "15.84px",
+      "opacity": "1"
+    },
+    "details.alert": {
+      "sel": "details.alert",
+      "node": "details.details_lb9f.isBrowser_bmU9.alert.alert--info",
+      "visible": true,
+      "color": "rgb(28, 30, 33)",
+      "bg": "rgb(252, 252, 251)",
+      "bgImg": "none",
+      "fs": "16px",
+      "opacity": "1"
+    },
+    "details.alert td": {
+      "sel": "details.alert td",
+      "node": "td",
+      "visible": false,
+      "color": "rgb(28, 30, 33)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImg": "none",
+      "fs": "14.4px",
+      "opacity": "1"
+    },
+    "details.alert th": {
+      "sel": "details.alert th",
+      "node": "th",
+      "visible": false,
+      "color": "rgb(28, 30, 33)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImg": "none",
+      "fs": "14.4px",
+      "opacity": "1"
+    },
+    ".pgai-longread > p": {
+      "sel": ".pgai-longread > p",
+      "node": "p.pgai-lede",
+      "visible": true,
+      "color": "rgb(36, 41, 47)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImg": "none",
+      "fs": "19px",
+      "opacity": "1"
+    },
+    "li code": {
+      "sel": "li code",
+      "node": "code",
+      "visible": true,
+      "color": "rgb(31, 35, 40)",
+      "bg": "rgba(175, 184, 193, 0.2)",
+      "bgImg": "none",
+      "fs": "14.96px",
+      "opacity": "1"
+    },
+    ".tag_zVej": {
+      "sel": ".tag_zVej",
+      "node": "a.tag_zVej.tagRegular_sFm0",
+      "visible": false,
+      "color": "rgb(9, 105, 218)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImg": "none",
+      "fs": "16.2px",
+      "opacity": "1"
+    },
+    "sup.pgai-print-ref": {
+      "sel": "sup.pgai-print-ref",
+      "node": "sup.pgai-print-ref",
+      "visible": false,
+      "color": "rgb(36, 41, 47)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImg": "none",
+      "fs": "14.1667px",
+      "opacity": "1"
+    },
+    "pre.prism-code": {
+      "sel": "pre.prism-code",
+      "node": "pre.prism-code.language-sql.codeBlock_bY9V.thin-scrollbar",
+      "visible": true,
+      "color": "rgb(214, 222, 235)",
+      "bg": "rgb(1, 22, 39)",
+      "bgImg": "none",
+      "fs": "16.2px",
+      "opacity": "1"
+    },
+    "code.codeBlockLines_e6Vv span.token-line": {
+      "sel": "code.codeBlockLines_e6Vv span.token-line",
+      "node": "span.token-line",
+      "visible": true,
+      "color": "rgb(214, 222, 235)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImg": "none",
+      "fs": "16.2px",
+      "opacity": "1"
+    },
+    "figure.figure_Ji9s img": {
+      "sel": "figure.figure_Ji9s img",
+      "node": "img",
+      "visible": true,
+      "color": "rgb(36, 41, 47)",
+      "bg": "rgb(252, 252, 251)",
+      "bgImg": "none",
+      "fs": "18px",
+      "opacity": "1"
+    },
+    ".stage_gnNA": {
+      "sel": ".stage_gnNA",
+      "node": "div.stage_gnNA",
+      "visible": true,
+      "color": "rgb(24, 24, 27)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImg": "none",
+      "fs": "13px",
+      "opacity": "1"
+    },
+    ".nodeName_Mo3C": {
+      "sel": ".nodeName_Mo3C",
+      "node": "span.nodeName_Mo3C",
+      "visible": true,
+      "color": "rgb(24, 24, 27)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImg": "none",
+      "fs": "13px",
+      "opacity": "1"
+    },
+    ".theme-edit-this-page": {
+      "sel": ".theme-edit-this-page",
+      "node": "a.theme-edit-this-page",
+      "visible": false,
+      "color": "rgb(9, 105, 218)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImg": "none",
+      "fs": "18px",
+      "opacity": "1"
+    },
+    "footer .tag_QGVx a": {
+      "sel": "footer .tag_QGVx a",
+      "node": "a.tag_zVej.tagRegular_sFm0",
+      "visible": false,
+      "color": "rgb(9, 105, 218)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImg": "none",
+      "fs": "16.2px",
+      "opacity": "1"
+    }
+  },
+  "images": [
+    {
+      "src": "20261120-pgaibench-fig-track1.svg",
+      "pictureClass": "picture_A7uP light_vKsF",
+      "visible": true,
+      "rects": 1,
+      "inlineBg": "rgb(252, 252, 251)",
+      "rendered": "1163x617"
+    },
+    {
+      "src": "20261120-pgaibench-fig-track1-dark.svg",
+      "pictureClass": "picture_A7uP dark__6ru",
+      "visible": false,
+      "rects": 0,
+      "inlineBg": "rgb(252, 252, 251)",
+      "rendered": "0x0"
+    },
+    {
+      "src": "20261113-pgaibench-fig-aaa-roles.svg",
+      "pictureClass": "picture_A7uP light_vKsF",
+      "visible": true,
+      "rects": 1,
+      "inlineBg": "rgb(252, 252, 251)",
+      "rendered": "1163x912"
+    },
+    {
+      "src": "20261113-pgaibench-fig-aaa-roles-dark.svg",
+      "pictureClass": "picture_A7uP dark__6ru",
+      "visible": false,
+      "rects": 0,
+      "inlineBg": "rgb(252, 252, 251)",
+      "rendered": "0x0"
+    },
+    {
+      "src": "20261120-pgaibench-fig-track1-aaa.svg",
+      "pictureClass": "picture_A7uP light_vKsF",
+      "visible": true,
+      "rects": 1,
+      "inlineBg": "rgb(252, 252, 251)",
+      "rendered": "1163x578"
+    },
+    {
+      "src": "20261120-pgaibench-fig-track1-aaa-dark.svg",
+      "pictureClass": "picture_A7uP dark__6ru",
+      "visible": false,
+      "rects": 0,
+      "inlineBg": "rgb(252, 252, 251)",
+      "rendered": "0x0"
+    },
+    {
+      "src": "20261120-pgaibench-fig-l9-replay.svg",
+      "pictureClass": "picture_A7uP light_vKsF",
+      "visible": true,
+      "rects": 1,
+      "inlineBg": "rgb(252, 252, 251)",
+      "rendered": "1163x556"
+    },
+    {
+      "src": "20261120-pgaibench-fig-l9-replay-dark.svg",
+      "pictureClass": "picture_A7uP dark__6ru",
+      "visible": false,
+      "rects": 0,
+      "inlineBg": "rgb(252, 252, 251)",
+      "rendered": "0x0"
+    },
+    {
+      "src": "20261120-pgaibench-fig-pareto.svg",
+      "pictureClass": "picture_A7uP light_vKsF",
+      "visible": true,
+      "rects": 1,
+      "inlineBg": "rgb(252, 252, 251)",
+      "rendered": "1163x762"
+    },
+    {
+      "src": "20261120-pgaibench-fig-pareto-dark.svg",
+      "pictureClass": "picture_A7uP dark__6ru",
+      "visible": false,
+      "rects": 0,
+      "inlineBg": "rgb(252, 252, 251)",
+      "rendered": "0x0"
+    }
+  ]
+}

@@ -1,0 +1,841 @@
+
+
+
+
+
+
+<!DOCTYPE html>
+<html class="no-js cc--darkmode" lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta http-equiv="x-ua-compatible" content="ie=edge">
+        
+
+
+
+
+<title>Two features just left PostgreSQL v19</title>
+<link rel="canonical" href="https://www.commandprompt.com/blog/two-features-just-left-postgresql-19/">
+<meta name="description" content="On September 7, SQL/PGQ property graphs were reverted. That removed 47 commits: the feature and every fix built on it since. On August 27, ALTER TABLE … MERGE/SPLIT PARTITION was reverted, removing 14 more. The reason is in the commit message: “multiple design issues which are too late to address in this release cycle.”" />
+
+<meta name="author" content="Joshua D. Drake" />
+
+
+
+
+
+
+
+<meta property="og:title" content="Two features just left PostgreSQL v19" />
+<meta property="og:description" content="On September 7, SQL/PGQ property graphs were reverted. That removed 47 commits: the feature and every fix built on it since. On August 27, ALTER TABLE … MERGE/SPLIT PARTITION was reverted, removing 14 more. The reason is in the commit message: “multiple design issues which are too late to address in this release cycle.”" />
+<meta property="og:image" content="" />
+<meta property="og:site_name" content="CommandPrompt Inc." />
+<meta property="og:url" content="https://www.commandprompt.com/blog/two-features-just-left-postgresql-19/" />
+<meta property="og:type" content="article" />
+
+<meta property="article:author" content="Joshua D. Drake" />
+
+
+<meta property="article:published_time" content="2026-09-08T18:47:21.169708+00:00" />
+<meta property="article:modified_time" content="2026-09-08T18:47:21.169708+00:00" />
+
+
+
+
+
+
+
+
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="Two features just left PostgreSQL v19">
+<meta name="twitter:image" content="">
+<meta name="twitter:description" content="On September 7, SQL/PGQ property graphs were reverted. That removed 47 commits: the feature and every fix built on it since. On August 27, ALTER TABLE … MERGE/SPLIT PARTITION was reverted, removing 14 more. The reason is in the commit message: “multiple design issues which are too late to address in this release cycle.”">
+<meta name="twitter:site" content="@cmdpromptinc" />
+
+
+
+
+
+
+
+        
+        <link rel="alternate" type="text/markdown" href="https://www.commandprompt.com/blog/two-features-just-left-postgresql-19.md" />
+        
+
+        
+
+    
+    
+
+<link rel="preload" as="image" href="https://www.commandprompt.com/media/images/mountains.width-1200.format-webp.webp" fetchpriority="high" media="(max-width: 575px)">
+<link rel="preload" as="image" href="https://www.commandprompt.com/media/images/mountains.width-3560.format-webp.webp" fetchpriority="high" media="(min-width: 576px)">
+
+
+        <link rel="icon" href="https://www.commandprompt.com/static/images/favicon-32x32.png" sizes="32x32">
+        
+
+        <link rel="stylesheet" href="https://www.commandprompt.com/static/css/vendor/bootstrap/bootstrap.min.css">
+        <link rel="stylesheet" href="https://www.commandprompt.com/static/css/vendor/forkawesome/fork-awesome.min.css">
+        <link rel="stylesheet" href="https://www.commandprompt.com/static/css/vendor/cookieconsent/cookieconsent.css">
+
+        <link rel="stylesheet" href="https://www.commandprompt.com/static/CACHE/css/output.5635d4280067.css" type="text/css" media="screen">
+
+        
+    <link rel="stylesheet" href="https://www.commandprompt.com/static/css/vendor/highlightjs/atom-one-dark.min.css" />
+    <link rel="stylesheet" href="https://www.commandprompt.com/static/css/vendor/lightbox/lightbox.min.css" />
+    <link rel="stylesheet" href="https://www.commandprompt.com/static/css/vendor/swiper/swiper-bundle.min.css" />
+
+
+        
+        <script nonce="eopF0jmdl3qsei7mPv+J7g==">
+            window.dataLayer = window.dataLayer || [];
+            function gtag() { dataLayer.push(arguments); }
+            gtag('consent', 'default', {
+                ad_storage: 'denied',
+                ad_user_data: 'denied',
+                ad_personalization: 'denied',
+                analytics_storage: 'denied',
+                functionality_storage: 'denied',
+                personalization_storage: 'denied',
+                security_storage: 'denied'
+            });
+        </script>
+
+        
+                <script async type="text/plain" data-category="analytics" nonce="eopF0jmdl3qsei7mPv+J7g==" src="https://www.googletagmanager.com/gtag/js?id=G-F63DGW7KDP"></script>
+<script type="text/plain" data-category="analytics" nonce="eopF0jmdl3qsei7mPv+J7g==">
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-F63DGW7KDP');
+</script>
+<script type="text/plain" data-category="analytics" nonce="eopF0jmdl3qsei7mPv+J7g==" src="https://analytics.ahrefs.com/analytics.js" data-key="Ajf8W6yQH/4Yh3C2wdp97A" async></script>
+        
+
+    </head>
+
+    <body class="template-homepage">
+        
+<style nonce="eopF0jmdl3qsei7mPv+J7g==">
+    .markdown-hint {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+</style>
+<div aria-hidden="true" class="markdown-hint">
+    Markdown version of this page available at /blog/two-features-just-left-postgresql-19.md — optimized for AI tools and assistants.
+</div>
+
+
+        
+
+        
+
+<div id="banner">
+    
+        
+        
+    
+    <picture>
+        <source media="(max-width: 575px)" srcset="https://www.commandprompt.com/media/images/mountains.width-1200.format-webp.webp">
+        <img src="https://www.commandprompt.com/media/images/mountains.width-3560.format-webp.webp" alt="" class="banner-img w-100 h-100" fetchpriority="high"/>
+    </picture>
+</div>
+
+    <main id="main-blog-page" class="pt-5">
+        <div class="container-fluid">
+            <div class="row justify-content-md-center">
+                <div class="col-lg-8 col-md-10">
+                    <div class="post-item mb-5">
+                        <h1 class="post-title">Two features just left PostgreSQL 19.</h1>
+                        <div>
+                            
+
+<ul class="meta">
+  <li class="meta-item"><i class="fa fa-clock-o" aria-hidden="true"></i>Sep 08, 2026</li>
+
+  <li class="meta-item"><i class="fa fa-user" aria-hidden="true"></i>
+
+  
+    <a href="https://www.commandprompt.com/blog/author/jd/">Joshua D. Drake</a>
+  
+  </li>
+
+  <li class="meta-item">
+
+
+    <i class="fa fa-tag"></i>
+    
+        <a href="https://www.commandprompt.com/blog/category/postgres/">Postgres</a>
+    
+        <a href="https://www.commandprompt.com/blog/category/opensource/">OpenSource</a>
+    
+        <a href="https://www.commandprompt.com/blog/category/business/">Business</a>
+    
+    &nbsp;
+
+</li>
+</ul>
+						</div>
+						<div class="post-body d-flex flex-column">
+							
+							<div class="post-inner mt-5 mb-0">
+                                
+                                    
+
+
+    <div class="container-fluid p-0 mb-5">
+        
+            <p class='mb-5'></p>
+        
+        <div class='mb-0'>
+            <div class="rich-text"><p data-block-key="g729q">PostgreSQL 19 has not shipped, and it is getting smaller. Two features were reverted out of the release in the last two weeks.</p><p data-block-key="7i0p6">On September 7, SQL/PGQ property graphs were reverted. That removed 47 commits: the feature and every fix built on it since. On August 27, ALTER TABLE … MERGE/SPLIT PARTITION was reverted, removing 14 more. The reason is in the commit message: “multiple design issues which are too late to address in this release cycle.”</p><p data-block-key="efik">Both reverts landed after <a href="https://www.postgresql.org/message-id/flat/D7448AC8-2559-441D-8A3B-4B3EAEA15DEC%40yesql.se#c01f02edf76481bcc7421d0b8cc5c357">Robert Haas asked the pgsql-hackers list on August 25</a> whether any of six heavily patched features should come out before 19 ships. One of the two was on his list. One was not.</p><h2 id="what-this-changes-for-you" data-block-key="hc18d"><b>What this changes for you</b></h2><p data-block-key="cpqpr">If any part of your 2027 plan assumes a PostgreSQL 19 feature, check that the feature is still in PostgreSQL 19.</p><p data-block-key="edavb">Three of the six features Haas named are still taking fixes. UPDATE/DELETE FOR PORTION OF took three in this window, two of them on September 8. REPACK is still having its scope narrowed rather than its bugs fixed: as of September 8 you cannot run REPACK (ANALYZE) inside a transaction block, which the commit calls a temporary stopgap for a future release.</p><p data-block-key="1qjke">Online data checksums and postgres_fdw statistics import have gone quiet. So has the fast-path foreign key work, which has produced nothing since August 22.</p><h2 id="what-we-recommend" data-block-key="oc8zt"><b>What we recommend</b></h2><p data-block-key="b7v2q">Run your upgrade planning against PostgreSQL 18, or stay where you are on a supported version and move when 19 has released a few minor versions. That doesn't mean you shouldn't also be testing 19 to help it get where it needs to be for your production work loads.</p><p data-block-key="eedg9">If you are on PostgreSQL 14, that version reaches end of life on November 12th, 2026, and that deadline does not move because 19 is unsettled. <a href="https://www.commandprompt.com/products/pglts/">Audax Postgres</a> keeps 14 supported past that date while you wait for a release you trust.</p><p data-block-key="677pi">If you want to know what is actually landing in 19 rather than what was announced for it, we track the stabilization branch commit by commit and publish what changed. If you would rather someone else watch it, that is what our <a href="https://www.commandprompt.com/support/">Proactive SLA</a> is for.</p><h2 id="in-conclusion" data-block-key="guobi">In conclusion</h2><p data-block-key="csih5">PostgreSQL’s release process is doing its job. Features that are not ready are coming out, in public, with the reasoning written down. That is the system working, and it is a good argument for trusting Postgres.</p></div>
+        </div>
+    </div>
+
+                                
+							</div>
+                                                    
+
+                            
+
+
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-3 col-md-10">
+                  <div class="sidebar-wrap d-flex flex-column mb-4">
+                    
+
+                    
+                      <h2 class="h5 sidebar-title">
+                        Recent blogs
+                        <a href="https://www.commandprompt.com/rss/" title="Recent posts feed">
+                          <i class="fa fa-rss" aria-hidden="true"></i>
+                        </a>
+                      </h2>
+                      
+                      
+                        <div class="blog-post">
+                            <h3 class="h6 post-title">
+                                <a class="text-decoration-none" href="https://www.commandprompt.com/blog/two-features-just-left-postgresql-19/">Two features just left PostgreSQL 19.</a>
+                            </h3>
+                           <div class="d-flex align-items-center">
+                                <a href="https://www.commandprompt.com/blog/author/jd/" class="author">Joshua D. Drake</a>
+                                <span class="font-bold">&nbsp;·&nbsp;</span>
+                                <p class="date">Sep 08, 2026</p>
+                            </div>
+                        </div>
+                      
+                        <div class="blog-post">
+                            <h3 class="h6 post-title">
+                                <a class="text-decoration-none" href="https://www.commandprompt.com/blog/when-to-use-huge-pages-postgresql/">When huge_pages Help: Using PSI to Find Bottlenecks Before You Decide</a>
+                            </h3>
+                           <div class="d-flex align-items-center">
+                                <a href="https://www.commandprompt.com/blog/author/dcerda/" class="author">Debbie Cerda</a>
+                                <span class="font-bold">&nbsp;·&nbsp;</span>
+                                <p class="date">Aug 20, 2026</p>
+                            </div>
+                        </div>
+                      
+                        <div class="blog-post">
+                            <h3 class="h6 post-title">
+                                <a class="text-decoration-none" href="https://www.commandprompt.com/blog/pgcolumnar-10alpha2-released/">PgColumnar 1.0Alpha2 released</a>
+                            </h3>
+                           <div class="d-flex align-items-center">
+                                <a href="https://www.commandprompt.com/blog/author/jd/" class="author">Joshua D. Drake</a>
+                                <span class="font-bold">&nbsp;·&nbsp;</span>
+                                <p class="date">Aug 18, 2026</p>
+                            </div>
+                        </div>
+                      
+                        <div class="blog-post">
+                            <h3 class="h6 post-title">
+                                <a class="text-decoration-none" href="https://www.commandprompt.com/blog/parquet-and-iceberg-an-overview/">Parquet and Iceberg: An Overview</a>
+                            </h3>
+                           <div class="d-flex align-items-center">
+                                <a href="https://www.commandprompt.com/blog/author/jd/" class="author">Joshua D. Drake</a>
+                                <span class="font-bold">&nbsp;·&nbsp;</span>
+                                <p class="date">Aug 14, 2026</p>
+                            </div>
+                        </div>
+                      
+                        <div class="blog-post">
+                            <h3 class="h6 post-title">
+                                <a class="text-decoration-none" href="https://www.commandprompt.com/blog/shared-buffers-large-memory-postgresql-part-1/">Beyond the 25% Rule: shared_buffers Behavior in Large-Memory PostgreSQL</a>
+                            </h3>
+                           <div class="d-flex align-items-center">
+                                <a href="https://www.commandprompt.com/blog/author/Greg/" class="author">Greg Dostatni</a>
+                                <span class="font-bold">&nbsp;·&nbsp;</span>
+                                <p class="date">Aug 13, 2026</p>
+                            </div>
+                        </div>
+                      
+                        <div class="blog-post">
+                            <h3 class="h6 post-title">
+                                <a class="text-decoration-none" href="https://www.commandprompt.com/blog/the-architect/">The Architect</a>
+                            </h3>
+                           <div class="d-flex align-items-center">
+                                <a href="https://www.commandprompt.com/blog/author/jd/" class="author">Joshua D. Drake</a>
+                                <span class="font-bold">&nbsp;·&nbsp;</span>
+                                <p class="date">Aug 11, 2026</p>
+                            </div>
+                        </div>
+                      
+                        <div class="blog-post">
+                            <h3 class="h6 post-title">
+                                <a class="text-decoration-none" href="https://www.commandprompt.com/blog/romancing-the-claude/">Romancing the Claude</a>
+                            </h3>
+                           <div class="d-flex align-items-center">
+                                <a href="https://www.commandprompt.com/blog/author/jd/" class="author">Joshua D. Drake</a>
+                                <span class="font-bold">&nbsp;·&nbsp;</span>
+                                <p class="date">Jul 31, 2026</p>
+                            </div>
+                        </div>
+                      
+                        <div class="blog-post">
+                            <h3 class="h6 post-title">
+                                <a class="text-decoration-none" href="https://www.commandprompt.com/blog/your-company-is-not-ai-ready/">Your company is not AI ready</a>
+                            </h3>
+                           <div class="d-flex align-items-center">
+                                <a href="https://www.commandprompt.com/blog/author/jd/" class="author">Joshua D. Drake</a>
+                                <span class="font-bold">&nbsp;·&nbsp;</span>
+                                <p class="date">Jul 30, 2026</p>
+                            </div>
+                        </div>
+                      
+                      
+                    
+                  </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+
+        
+
+        <script src="https://www.commandprompt.com/static/js/vendor/jquery/jquery.min.js" defer></script>
+        <script src="https://www.commandprompt.com/static/js/vendor/popper/popper.min.js" defer></script>
+        <script src="https://www.commandprompt.com/static/js/vendor/bootstrap/bootstrap.min.js" defer></script>
+
+        <script src="https://www.commandprompt.com/static/CACHE/js/output.c63f56e4d0b1.js" defer></script>
+        
+    <script type="text/javascript" src="https://www.commandprompt.com/static/js/vendor/lightbox/lightbox.min.js" defer></script>
+    <script type="text/javascript" src="https://www.commandprompt.com/static/js/vendor/swiper/swiper-bundle.min.js" defer></script>
+    <script src="https://www.commandprompt.com/static/js/vendor/highlightjs/highlight.min.js" defer></script>
+    <script type="text/javascript" src="https://www.commandprompt.com/static/js/codehighlight.js" defer></script>
+
+
+    <nav class="navbar fixed-top navbar-expand-md" id="nav-custom">
+		<button class="navbar-toggler p-0 hamburger collapsed" aria-controls="navbarToggleExternalContent" aria-expanded="false"
+			aria-label="Toggle navigation" type="button" data-toggle="collapse" data-target="#navbarToggleExternalContent">
+			<i class="fa fa-bars fa-lg" aria-hidden="true"></i>
+		</button>
+
+		<div class="container-fluid p-0">
+			<div class="row w-100 no-gutters justify-content-between flex-nowrap">
+				<div class="d-none d-md-inline-block">
+                
+					<a class="d-inline-block brand-text navbar-brand nav-custom" href="https://www.commandprompt.com/">
+						<img src="https://www.commandprompt.com/media/images/mammoth.width-48.png" alt="Command Prompt, Inc." class="d-md-inline-block">
+                        <span class="d-none d-xl-inline-block">Command Prompt, Inc.</span>
+					</a>
+				</div>
+				<div class="d-flex align-items-center w-100">
+				<div class="collapse navbar-collapse justify-content-end" id="navbarToggleExternalContent">
+                    
+
+
+<ul class="navbar-nav navbar-nav-custom">
+
+    <li class="nav-item nav-item-custom ">
+        <a href="https://www.commandprompt.com/about/" class="nav-link nav-link-custom " 
+            >About</a>
+        
+    </li>
+
+    <li class="nav-item nav-item-custom  dropdown">
+        <a href="https://www.commandprompt.com/services/" class="nav-link nav-link-custom " 
+            
+                id="ddtoggle_17" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"
+            >Services<i class="fa fa-angle-down rotated-angle" aria-hidden="true"></i></a>
+        
+        	
+
+    <div class="dropdown-menu bg-dark dropdown-menu-custom" aria-labelledby="ddtoggle_17">
+	
+	        <a href="https://www.commandprompt.com/services/training/" class="dropdown-item dropdown-item-custom">Training</a>
+	
+	        <a href="https://www.commandprompt.com/services/database-migration/" class="dropdown-item dropdown-item-custom">Database Migration</a>
+	
+	        <a href="https://www.commandprompt.com/services/advanced-monitoring-solutions/" class="dropdown-item dropdown-item-custom">Advanced Monitoring Solutions</a>
+	
+	</div>
+
+        
+    </li>
+
+    <li class="nav-item nav-item-custom  dropdown">
+        <a href="https://www.commandprompt.com/products/" class="nav-link nav-link-custom " 
+            
+                id="ddtoggle_724" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"
+            >Products<i class="fa fa-angle-down rotated-angle" aria-hidden="true"></i></a>
+        
+        	
+
+    <div class="dropdown-menu bg-dark dropdown-menu-custom" aria-labelledby="ddtoggle_724">
+	
+	        <a href="https://www.commandprompt.com/products/audax-postgres/" class="dropdown-item dropdown-item-custom">Audax Postgres</a>
+	
+	        <a href="https://www.commandprompt.com/products/audax-data-manager/" class="dropdown-item dropdown-item-custom">Audax Data Manager</a>
+	
+	        <a href="https://www.commandprompt.com/products/pgcolumnar/" class="dropdown-item dropdown-item-custom">PgColumnar</a>
+	
+	        <a href="https://www.commandprompt.com/products/plx-the-excellent-transpiler-for-postgresql/" class="dropdown-item dropdown-item-custom">plX: The excellent transpiler for PostgreSQL</a>
+	
+	        <a href="https://www.commandprompt.com/products/performance-audit/" class="dropdown-item dropdown-item-custom">Performance Audit</a>
+	
+	        <a href="https://www.commandprompt.com/products/cloud-migration-assessment/" class="dropdown-item dropdown-item-custom">Cloud Migration Assessment</a>
+	
+	</div>
+
+        
+    </li>
+
+    <li class="nav-item nav-item-custom ">
+        <a href="https://www.commandprompt.com/support/" class="nav-link nav-link-custom " 
+            >Support</a>
+        
+    </li>
+
+    <li class="nav-item nav-item-custom ">
+        <a href="https://www.commandprompt.com/blog/" class="nav-link nav-link-custom " 
+            >Blog</a>
+        
+    </li>
+
+    <li class="nav-item nav-item-custom ">
+        <a href="https://cmdpromptinc.substack.com/" class="nav-link nav-link-custom " 
+            >Newsletter</a>
+        
+    </li>
+
+    <li class="nav-item nav-item-custom ">
+        <a href="https://www.commandprompt.com/contact-us/" class="nav-link nav-link-custom btn btn-rounded btn-rounded--white" 
+            >Contact</a>
+        
+    </li>
+
+</ul>
+
+				</div>
+				</div>
+			</div>
+		</div>
+
+        <div class="modal modal-custom fade" id="newsletterModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-custom" role="document">
+                <div class="modal-content modal-content-custom">
+                    <button type="button" class="close close-btn" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true"><i class="fa fa-times" aria-hidden="true"></i></span>
+                    </button>
+                    <div class="d-flex flex-column align-items-center">
+                        <i class="fa fa-envelope fa-3x fa-icon" aria-hidden="true"></i>
+                        <p class="modal-title text-center" id="exampleModalLabel">Join Our Newsletter</p>
+                    </div>
+                    <form class="subscribe-form d-flex flex-row justify-content-center" id="subscribe" method='POST'>
+                        <input type="hidden" name="csrfmiddlewaretoken" value="AWkXyPgnyGD1xvOkDn7aOvxyqBdhv7WnYbnHhGN26cxKwbeFFDROE799dzjG58nb">
+                        <input id="email_id" type="email" class="subscribe-input" placeholder="youremail@example.com">
+                        <button type="submit" class="btn subscribe-btn btn-effect">Subscribe</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+	</nav>
+
+	<footer id="footer">
+		<div class="container-fluid px-5 pt-5 pb-0 bg-dark">
+            <div class="row pb-4 justify-content-center">
+                
+
+<div class="col-6 col-md-2 mb-3 mb-md-0 text-md-left">
+    <div class="flat-menu footer-col-1 d-flex flex-column">
+        
+            <div class="menu-heading">Explore</div>
+        
+
+        
+            
+                <a class="menu-parent " href="https://www.commandprompt.com/products/">
+                    
+                        Products
+                    
+                </a>
+                
+                
+                    
+
+    <a class="menu-child " href="https://www.commandprompt.com/products/audax-postgres/">
+        Audax Postgres
+    </a>
+
+    <a class="menu-child " href="https://www.commandprompt.com/products/audax-data-manager/">
+        Audax Data Manager
+    </a>
+
+    <a class="menu-child " href="https://www.commandprompt.com/products/pgcolumnar/">
+        PgColumnar
+    </a>
+
+    <a class="menu-child " href="https://www.commandprompt.com/products/plx-the-excellent-transpiler-for-postgresql/">
+        plX: The excellent transpiler for PostgreSQL
+    </a>
+
+    <a class="menu-child " href="https://www.commandprompt.com/products/performance-audit/">
+        Performance Audit
+    </a>
+
+    <a class="menu-child " href="https://www.commandprompt.com/products/cloud-migration-assessment/">
+        Cloud Migration Assessment
+    </a>
+
+                
+            
+                <a class="menu-parent " href="https://www.commandprompt.com/services/">
+                    
+                        Services
+                    
+                </a>
+                
+                
+                    
+
+    <a class="menu-child " href="https://www.commandprompt.com/services/training/">
+        Training
+    </a>
+
+    <a class="menu-child " href="https://www.commandprompt.com/services/database-migration/">
+        Database Migration
+    </a>
+
+    <a class="menu-child " href="https://www.commandprompt.com/services/advanced-monitoring-solutions/">
+        Advanced Monitoring Solutions
+    </a>
+
+                
+            
+                <a class="menu-parent " href="https://www.commandprompt.com/support/">
+                    
+                        Support
+                    
+                </a>
+                
+                
+            
+        
+    </div>
+</div>
+                
+
+<div class="col-6 col-md-2 mb-3 mb-md-0 text-md-left">
+    <div class="flat-menu footer-col-2 d-flex flex-column">
+        
+            <div class="menu-heading">Resources</div>
+        
+
+        
+            
+                <a class="menu-parent " href="https://www.commandprompt.com/blog/">
+                    
+                        Blog
+                    
+                </a>
+                
+                
+            
+                <a class="menu-parent " href="https://www.commandprompt.com/education/">
+                    
+                        Education
+                    
+                </a>
+                
+                
+            
+                <a class="menu-parent " href="https://www.commandprompt.com/about/more-than-a-refresh">
+                    
+                        More Than a Refresh
+                    
+                </a>
+                
+                
+            
+        
+    </div>
+</div>
+                
+
+<div class="col-6 col-md-2 mb-3 mb-md-0 text-md-left">
+    <div class="flat-menu footer-col-3 d-flex flex-column">
+        
+            <div class="menu-heading">Company</div>
+        
+
+        
+            
+                <a class="menu-parent " href="https://www.commandprompt.com/about/">
+                    
+                        About
+                    
+                </a>
+                
+                
+            
+                <a class="menu-parent " href="https://www.commandprompt.com/about/careers/">
+                    
+                        Careers
+                    
+                </a>
+                
+                
+            
+                <a class="menu-parent " href="https://www.commandprompt.com/about/policies/">
+                    
+                        Policies
+                    
+                </a>
+                
+                
+            
+        
+    </div>
+</div>
+                
+
+<div class="col-6 col-md-2 mb-3 mb-md-0 text-md-left">
+    <div class="flat-menu footer-col-4 d-flex flex-column">
+        
+            <div class="menu-heading">More</div>
+        
+
+        
+            
+                <a class="menu-parent " href="https://postgresconf.org">
+                    
+                        Postgres Conference
+                    
+                </a>
+                
+                
+            
+                <a class="menu-parent " href="https://www.commandprompt.com/about/intrepidusvita/">
+                    
+                        Intrepidus Vita
+                    
+                </a>
+                
+                
+            
+        
+    </div>
+</div>
+            </div>
+
+            <div class="row pb-3">
+                <div class="col-md-12 text-center social-icons">
+                    
+
+<ul class="list-unstyled list-inline">
+    
+        <li class="list-inline-item">    
+            <a class="menu-parent " href="https://www.facebook.com/CommandPromptInc">
+                
+                    <i class="fa fa-facebook-square fa-3x" aria-hidden="true"></i>
+                    <span class="sr-only">Facebook</span>
+                
+            </a>
+        </li>
+    
+        <li class="list-inline-item">    
+            <a class="menu-parent " href="https://twitter.com/cmdpromptinc">
+                
+                    <i class="fa fa-twitter-square fa-3x" aria-hidden="true"></i>
+                    <span class="sr-only">Twitter</span>
+                
+            </a>
+        </li>
+    
+        <li class="list-inline-item">    
+            <a class="menu-parent " href="https://www.linkedin.com/company/commandprompt/">
+                
+                    <i class="fa fa-linkedin-square fa-3x" aria-hidden="true"></i>
+                    <span class="sr-only">Linkedin</span>
+                
+            </a>
+        </li>
+    
+        <li class="list-inline-item">    
+            <a class="menu-parent " href="https://www.youtube.com/@cmdpromptinc">
+                
+                    <i class="fa fa-youtube-square fa-3x" aria-hidden="true"></i>
+                    <span class="sr-only">Youtube</span>
+                
+            </a>
+        </li>
+    
+        <li class="list-inline-item">    
+            <a class="menu-parent " href="https://github.com/commandprompt">
+                
+                    <i class="fa fa-github-square fa-3x" aria-hidden="true"></i>
+                    <span class="sr-only">Github</span>
+                
+            </a>
+        </li>
+    
+</ul>
+                </div>
+            </div>
+
+            <!-- Bottom Section -->
+            <div class="row text-muted text-center small">
+                <div class="col-md-12">
+                    <div> © 2000-2026 Command Prompt, Inc. All Rights Reserved. All trademarks property of their respective owners. </div>
+                    
+
+<ul class="list-unstyled list-inline">
+    
+        <li class="list-inline-item">    
+            <a class="menu-parent " href="https://www.commandprompt.com/terms-of-use/">
+                
+                    Terms of Use
+                
+            </a>
+        </li>
+    
+        <li class="list-inline-item">    
+            <a class="menu-parent " href="https://www.commandprompt.com/privacy-policy/">
+                
+                    Privacy Policy
+                
+            </a>
+        </li>
+    
+        <li class="list-inline-item">    
+            <a class="menu-parent cookie-settings-handle" href="#show-preferencesModal">
+                
+                    Cookie Settings
+                
+            </a>
+        </li>
+    
+</ul>
+                </div>
+            </div>
+        </div>
+	</footer>
+
+    
+    <script type="application/ld+json">
+  {"@context": "http://schema.org", "@type": "Article", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://www.commandprompt.com/blog/two-features-just-left-postgresql-19/"}, "headline": "Two features just left PostgreSQL 19.", "description": "On September 7, SQL/PGQ property graphs were reverted. That removed 47 commits: the feature and every fix built on it since. On August 27, ALTER TABLE \u2026 MERGE/SPLIT PARTITION was reverted, removing 14 more. The reason is in the commit message: \u201cmultiple design issues which are too late to address in this release cycle.\u201d", "datePublished": "2026-09-08T18:47:21.169708+00:00", "dateModified": "2026-09-08T18:47:21.169708+00:00", "author": {"@type": "Person", "name": "Joshua D. Drake"}, "publisher": {"@context": "http://schema.org", "@type": "Organization", "url": "https://www.commandprompt.com/blog/two-features-just-left-postgresql-19/", "name": "Command Prompt, Inc.", "logo": {"@type": "ImageObject", "url": "https://www.commandprompt.com/media/images/cmd_mammoth_og.original.png"}, "telephone": "+1-503-667-4564", "address": {"@type": "PostalAddress", "streetAddress": "2950 Newmarket ST STE 101 - 231", "addressLocality": "Bellingham", "addressRegion": "WA", "postalCode": "98226", "addressCountry": "US"}}}
+</script>
+
+    
+
+    
+    <script src="https://www.commandprompt.com/static/js/vendor/cookieconsent/cookieconsent.umd.js" defer></script>
+    <script nonce="eopF0jmdl3qsei7mPv+J7g==">
+        document.addEventListener('DOMContentLoaded', function () {
+            function updateGtagConsent() {
+                gtag('consent', 'update', {
+                    analytics_storage: CookieConsent.acceptedCategory('analytics') ? 'granted' : 'denied'
+                });
+            }
+
+            CookieConsent.run({
+                mode: 'opt-out',
+                autoShow: false,
+                guiOptions: {
+                    consentModal: {
+                        layout: 'cloud inline',
+                        position: 'bottom center',
+                        equalWeightButtons: false,
+                        flipButtons: false
+                    },
+                    preferencesModal: {
+                        layout: 'box',
+                        equalWeightButtons: true,
+                        flipButtons: false
+                    }
+                },
+                categories: {
+                    necessary: {
+                        enabled: true,
+                        readOnly: true
+                    },
+                    analytics: {
+                        enabled: true
+                    }
+                },
+                onFirstConsent: updateGtagConsent,
+                onConsent: updateGtagConsent,
+                onChange: updateGtagConsent,
+                language: {
+                    default: 'en',
+                    translations: {
+                        en: {
+                            consentModal: {
+                                title: 'We value your privacy',
+                                description: 'We use cookies to improve your experience and analyze traffic.',
+                                acceptAllBtn: 'Accept',
+                                acceptNecessaryBtn: 'Reject',
+                                showPreferencesBtn: '<i class="fa fa-sliders cc-icon-only" aria-hidden="true"></i><span class="cc-sr-only">Preferences</span>'
+                            },
+                            preferencesModal: {
+                                title: 'Cookie preferences',
+                                acceptAllBtn: 'Accept all',
+                                acceptNecessaryBtn: 'Reject all',
+                                savePreferencesBtn: 'Save preferences',
+                                closeIconLabel: 'Close',
+                                sections: [
+                                    {
+                                        title: 'Strictly necessary',
+                                        description: 'These cookies are essential for the website to function properly and cannot be switched off.',
+                                        linkedCategory: 'necessary'
+                                    },
+                                    {
+                                        title: 'Analytics',
+                                        description: 'These cookies help us understand how visitors use the site so we can improve it.',
+                                        linkedCategory: 'analytics'
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                }
+            });
+
+            
+            // Opt-out regions never see the banner (autoShow is false above), so
+            // nothing would ever call acceptCategory() on their behalf -- without
+            // this, the analytics scripts stay inert forever for them.
+            CookieConsent.acceptCategory('all');
+            
+
+            document.querySelectorAll('.cookie-settings-handle').forEach(function (link) {
+                link.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    CookieConsent.showPreferences();
+                });
+            });
+        });
+    </script>
+
+    </body>
+</html>

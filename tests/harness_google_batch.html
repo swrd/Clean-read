@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Google batch harness — 合批/降级/熔断验证</title>
+<!-- chrome 桩：sendMessage 直接调页面上下文里的真实 background.js transHandle，
+     配合 Playwright route 拦截 translate.googleapis.com 即可端到端验证
+     谷歌引擎的合批、行数校验降级与风控熔断，无需加载完整扩展。 -->
+<script>
+window.chrome = {
+  runtime: {
+    onMessage: { addListener(fn) { window.__crListener = fn; } },
+    sendMessage(msg, cb) {
+      if (msg && msg.type === "CLEAN_READ_TRANSLATE") {
+        window.__transHandle(msg).then(
+          (translations) => cb({ ok: true, translations }),
+          (err) => cb({ ok: false, error: String((err && err.message) || err) })
+        );
+        return;
+      }
+      setTimeout(() => cb({ ok: false, error: "unknown msg" }), 0);
+    }
+  },
+  action: { onClicked: { addListener() {} }, setBadgeText() {}, setBadgeBackgroundColor() {} },
+  commands: { onCommand: { addListener() {} } },
+  scripting: { insertCSS() { return Promise.resolve(); }, removeCSS() { return Promise.resolve(); },
+               executeScript() { return Promise.resolve(); } },
+  tabs: { query(q, cb) { cb([]); }, create() {}, sendMessage() {} },
+  permissions: { contains(o, cb) { cb(false); }, request(o, cb) { cb(false); } },
+  storage: { local: { get(k, cb) { cb({}); }, set(o, cb) { cb && cb(); } } },
+  i18n: { getMessage(k) { return { translateRatePaused: "⚠️ 翻译接口连续限流（出口 IP 被风控）：翻译已暂停" }[k] || k; } }
+};
+</script>
+<style>body{font-family:sans-serif;max-width:760px;margin:40px auto;color:#222}</style>
+</head>
+<body>
+<button id="b-translate" style="position:fixed;top:8px;right:8px;z-index:99999">Translate</button>
+<article>
+  <h1>Google Engine Batch Harness</h1>
+  <!-- 11 个可翻译单元，谷歌引擎按 5 条/组 → [p1-p5] [br,p6-p9] [p10]：
+       组1 纯单行 → 合批成功路径；
+       组2 首单元含内部换行（br）→ 拼接后行数 > 单元数 → 行数校验失败 → 整组降级逐条；
+       组3 单条 → 不走合批。 -->
+  <p>Paragraph one about database internals and storage engines.</p>
+  <p>Paragraph two about query planning and execution paths.</p>
+  <p>Paragraph three about indexing strategies and btree layout.</p>
+  <p>Paragraph four about vacuum tuning and bloat control.</p>
+  <p>Paragraph five about replication lag and failover windows.</p>
+  <p>Paragraph six with a manual break here<br>and continuation on the next line.</p>
+  <p>Paragraph seven about connection pooling and backpressure.</p>
+  <p>Paragraph eight about partitioning and sharding keys.</p>
+  <p>Paragraph nine about observability and wait events.</p>
+  <p>Paragraph ten about backup restore and PITR drills.</p>
+</article>
+<script src="../background.js"></script>
+<script>
+// background.js 顶层只注册监听器（桩已提供），transHandle 是顶层函数声明，
+// 经经典脚本加载后即成为 window 属性，这里取引用给 chrome 桩用。
+window.__transHandle = transHandle;
+document.getElementById("b-translate").addEventListener("click", () => {
+  document.querySelector('[data-action="translate"]').click();
+});
+function callToggle() { window.__crListener({ type: "CLEAN_READ_TOGGLE" }, null, function () {}); }
+window.addEventListener("load", () => setTimeout(callToggle, 50));
+</script>
+<script src="../content.js"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>SPA 事务还原测试 - 净化阅读</title>
+<style>
+  body { margin: 0; font-family: sans-serif; }
+  nav.topnav { background: #1a1a2e; color: #fff; padding: 14px 20px; }
+  .layout { display: flex; }
+  aside.sidebar { width: 260px; background: #f2f2f2; padding: 16px; }
+  .content { flex: 1; padding: 24px 40px; }
+  pre { background: #f6f8fa; padding: 12px; }
+  .opt-box { color: #999; } /* 模拟 CSDN 的 pre 内工具条（PRE_JUNK 会删它） */
+  .warn { color: #b45309; } /* 验证已有 class 与插件 class 改动的共存还原 */
+</style>
+</head>
+<body>
+<!-- SPA 挂载点标记：让 looksLikeFrameworkPage() 命中，退出走事务路径 -->
+<div id="root">
+  <nav class="topnav">站点导航（SPA 组件，退出后必须原样恢复）</nav>
+  <div class="layout">
+    <aside class="sidebar">
+      <p>侧栏内容。这里有一些文字让侧栏有实际高度，用于验证退出净化后恢复显示。</p>
+      <p style="color: #06c">侧栏自带内联样式的元素（还原时必须保留原值）。</p>
+    </aside>
+    <main class="content">
+      <h1>SPA 事务还原测试页</h1>
+      <p>这是一篇用于测试净化阅读"事务日志原地还原"的合成文章。正文需要有足够的
+      文字量让打分算法与通用选择器能够找到正文容器，因此这里写入较多内容。
+      净化过程会隐藏导航与侧栏、重排正文、增强代码块，退出时不允许刷新页面，
+      而是要通过逆序回放事务日志，把每一个被改动的节点原地还原成净化前的状态，
+      包括行内样式的原值、属性的原值、被移动的子节点、被删除的 pre 内工具条，
+      以及被 highlight.js 重写过的高亮代码内容。</p>
+      <p>下面这个代码块<b>没有</b> code 子元素：净化时会把 pre 的原内容包成 code，
+      退出时必须把原始子节点原样移回 pre。</p>
+      <pre>SELECT 1;
+SELECT 2;</pre>
+      <p>下面这个代码块带纯文本 code（无语言类）：净化时会用 highlight.js 重写它的
+      子节点并加 hljs class，退出时必须恢复原始文本节点与 class 原值。</p>
+      <pre><code>SELECT count(*) FROM pg_class WHERE relkind = 'r';
+-- a comment here
+SELECT 'done';</code><span class="opt-box">登录复制</span></pre>
+      <p class="warn">带站点 class 的段落（验证 class 属性记录的是净化前的原值）。</p>
+    </main>
+  </div>
+</div>
+</body>
+</html>

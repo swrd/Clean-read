@@ -1,0 +1,188 @@
+{
+  "extName": {
+    "message": "净化阅读 (Clean Read)"
+  },
+  "extDesc": {
+    "message": "为技术博客/文档打造专注阅读模式：去除侧边栏、广告、推荐、评论，原样保留代码块（含缩进）并自动语法高亮，支持一键复制代码、导出 Markdown、一键还原，以及双语翻译（谷歌免费引擎、DeepL、LLM）。"
+  },
+  "actionTitle": {
+    "message": "净化阅读 (Ctrl+Shift+R)"
+  },
+  "toggleCommandDesc": {
+    "message": "切换净化阅读模式"
+  },
+  "toastNoArticle": {
+    "message": "⚠️ 未能识别正文，无法净化"
+  },
+  "toastSnapshotFail": {
+    "message": "⚠️ 页面过于复杂，快照失败"
+  },
+  "toastNoExport": {
+    "message": "⚠️ 未找到可导出的正文"
+  },
+  "toastExported": {
+    "message": "✅ 已导出 Markdown"
+  },
+  "toastExportFail": {
+    "message": "⚠️ 导出失败"
+  },
+  "copy": {
+    "message": "复制"
+  },
+  "copyAria": {
+    "message": "复制代码"
+  },
+  "copying": {
+    "message": "复制中…"
+  },
+  "copied": {
+    "message": "已复制 ✓"
+  },
+  "copyFailed": {
+    "message": "复制失败"
+  },
+  "labelFont": {
+    "message": "字号"
+  },
+  "labelWidth": {
+    "message": "宽度"
+  },
+  "fontDecTitle": {
+    "message": "缩小字体 (Alt+-)"
+  },
+  "fontIncTitle": {
+    "message": "放大字体 (Alt+=)"
+  },
+  "widthDecTitle": {
+    "message": "缩窄正文·加宽旁白 (Alt+[)"
+  },
+  "widthIncTitle": {
+    "message": "加宽正文·缩窄旁白 (Alt+])"
+  },
+  "exportBtn": {
+    "message": "⬇ 导出 Markdown"
+  },
+  "exportTitle": {
+    "message": "将净化后的正文导出为 Markdown 文件"
+  },
+  "exitBtn": {
+    "message": "退出阅读 (Esc)"
+  },
+  "exitTitle": {
+    "message": "退出净化阅读（Esc / Ctrl+Shift+R）"
+  },
+  "fabAria": {
+    "message": "净化阅读设置"
+  },
+  "translateBtn": {
+    "message": "译 翻译"
+  },
+  "translateTitle": {
+    "message": "翻译正文为目标语言（双语对照，Alt+T）"
+  },
+  "translating": {
+    "message": "翻译中"
+  },
+  "restoreOriginal": {
+    "message": "↩ 恢复原文"
+  },
+  "translatePartialFail": {
+    "message": "⚠️ 部分段落翻译失败，可点击红色「重试」"
+  },
+  "translateRatePaused": {
+    "message": "⚠️ 翻译接口连续限流（出口 IP 被风控）：翻译已暂停，约 1 分钟后滚动页面可自动续翻；也可切换引擎或稍后再试"
+  },
+  "translateFailUnit": {
+    "message": "翻译失败"
+  },
+  "trRetry": {
+    "message": "重试"
+  },
+  "toastGrantPrompt": {
+    "message": "⚠️ 首次使用需授权翻译接口：已在新的标签页打开授权页，点击「授权并继续翻译」后会自动回到本文继续"
+  },
+  "grantTitle": {
+    "message": "翻译接口授权"
+  },
+  "grantDesc": {
+    "message": "净化阅读需要访问下列翻译接口域名才能翻译正文。点击下方按钮授权——仅授权这些域名，可随时在 Chrome 扩展管理页撤销。"
+  },
+  "grantBtn": {
+    "message": "授权并继续翻译"
+  },
+  "grantDenied": {
+    "message": "未获得授权，翻译功能无法使用。你可以直接关闭此页；点击上方按钮可重试。"
+  },
+  "grantHint": {
+    "message": "授权后本页会自动关闭，并回到文章页继续翻译。"
+  },
+  "grantNoOrigin": {
+    "message": "未指定需要授权的接口域名。"
+  },
+  "toastNothingToTranslate": {
+    "message": "⚠️ 没有可翻译的正文"
+  },
+  "toastNoEngineConfig": {
+    "message": "⚠️ 请先在翻译设置中完善引擎配置"
+  },
+  "toastAutoSkip": {
+    "message": "正文已是目标语言，跳过自动翻译"
+  },
+  "toastSettingsSaved": {
+    "message": "✅ 翻译设置已保存"
+  },
+  "settingsBtn": {
+    "message": "⚙ 翻译设置"
+  },
+  "settingsTitle": {
+    "message": "翻译设置"
+  },
+  "labelEngine": {
+    "message": "翻译引擎"
+  },
+  "labelTarget": {
+    "message": "目标语言"
+  },
+  "labelAutoTranslate": {
+    "message": "自动翻译"
+  },
+  "autoTranslateHint": {
+    "message": "进入阅读视图时自动翻译全文"
+  },
+  "labelDeeplKey": {
+    "message": "DeepL API Key"
+  },
+  "deeplHint": {
+    "message": "免费档申请入口（每月 50 万字符）：www.deepl.com/pro-api · Key 以 :fx 结尾会自动走免费端点"
+  },
+  "labelLlmBaseUrl": {
+    "message": "接口地址（Base URL）"
+  },
+  "labelLlmKey": {
+    "message": "API Key"
+  },
+  "labelLlmModel": {
+    "message": "模型名"
+  },
+  "llmHintGemini": {
+    "message": "免费推荐：Google AI Studio 免费 Key——Base URL 填 https://generativelanguage.googleapis.com/v1beta/openai ，模型名填 gemini-3.5-flash-lite（注意：gemini-2.5 系列已对新 Key 停用，填了会报 404；免费档限速较严，插件已自动合批省额度；国内网络需代理可达）"
+  },
+  "llmHintSilicon": {
+    "message": "国内直连：硅基流动（注册即用，部分小模型长期免费）——Base URL 填 https://api.siliconflow.cn/v1"
+  },
+  "settingsSave": {
+    "message": "保存"
+  },
+  "settingsCancel": {
+    "message": "取消"
+  },
+  "engineGoogle": {
+    "message": "谷歌翻译（免费）"
+  },
+  "engineDeepl": {
+    "message": "DeepL（需 API Key）"
+  },
+  "engineLlm": {
+    "message": "LLM（OpenAI 兼容）"
+  }
+}

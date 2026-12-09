@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<!-- 2026-09 线上真实结构：<title> 是改名前的旧标题，站头 h1 是刊物名，
+     正文标题在 article 内。三者互不匹配 —— findMainHeading 必须返回 null。 -->
+<title>Good enough beats brilliant - by Andrei Lepikhov</title>
+<style>
+  /* 简化的 substack 视觉基础（仅用于插件 DOM 决策与截图验证） */
+  body { margin: 0; background: #fff; color: #180b2e; font-family: Georgia, serif; }
+  .main-menu { display: flex; justify-content: space-between; align-items: center; padding: 12px 24px;
+               border-bottom: 1px solid #e0e0e0; background: #fff; }
+  .publication-name { font-weight: 700; font-size: 20px; }
+  .site-nav a { margin-right: 12px; }
+  .subscribe-btn-pill { background: #e11d48; color: #fff; border: 0; padding: 8px 16px; border-radius: 999px; }
+  .single-post-container { max-width: 728px; margin: 0 auto; padding: 0 16px; }
+  .post-header { margin: 32px 0 16px; }
+  .post-title { font-size: 34px; line-height: 1.2; margin: 0 0 8px; }
+  .subtitle { font-size: 19px; color: #6b6b6b; margin: 0 0 16px; font-weight: 400; }
+  .post-ufi { display: flex; gap: 12px; align-items: center; padding: 8px 0;
+              border-top: 1px solid #eee; border-bottom: 1px solid #eee; }
+  .post-ufi button { background: none; border: 1px solid #d9d9d9; border-radius: 999px;
+              padding: 4px 12px; cursor: pointer; font-size: 13px; }
+  .dt-post-body .body.markup { font-size: 18px; line-height: 1.6; }
+  .available-content p { margin: 0 0 1.2em; }
+  .available-content h1.header-anchor-post { font-size: 26px; margin: 1.4em 0 0.6em; }
+  .available-content h2 { font-size: 26px; margin: 1.4em 0 0.6em; }
+  .available-content blockquote { border-left: 3px solid #ccc; margin: 1.2em 0; padding: 0.2em 0 0.2em 1em; color: #444; }
+  .captioned-image-container { margin: 1.5em 0; text-align: center; }
+  .captioned-image-container img { max-width: 100%; height: auto; }
+  .image-caption { font-size: 14px; color: #777; margin-top: 8px; }
+  .subscription-widget-wrap { margin: 2em 0; padding: 20px; border: 1px solid #e0e0e0; border-radius: 8px; background: #fafafa; }
+  .subscription-widget-title { font-weight: 700; margin-bottom: 8px; }
+  .subscription-widget form input { padding: 8px; width: 60%; }
+  .subscription-widget form button { background: #e11d48; color: #fff; border: 0; padding: 9px 16px; border-radius: 6px; }
+  .post-footer { margin-top: 2em; padding-top: 1em; border-top: 1px solid #e0e0e0; }
+  .comments-section { margin-top: 3em; border-top: 1px solid #e0e0e0; padding-top: 1em; }
+  .comment { margin: 1em 0; }
+  .portable-archive { margin-top: 3em; border-top: 1px solid #e0e0e0; padding-top: 1em; }
+  .subscribe-footer form { display: flex; gap: 8px; margin-top: 1em; }
+  .subscribe-footer input { padding: 8px; flex: 1; }
+  footer.site-footer { margin-top: 3em; padding: 2em 0; border-top: 1px solid #e0e0e0; color: #777; }
+</style>
+<!-- 与其他 harness 相同的自包含测试 runner：chrome 桩 + 注入扩展代码 -->
+<script>window.chrome={runtime:{onMessage:{addListener(fn){window.__crListener=fn;}}}};window.__crToggle=function(){window.__crListener({type:"CLEAN_READ_TOGGLE"},null,function(){});};</script>
+<link rel="stylesheet" href="../styles/clean.css?v=sb2">
+<link rel="stylesheet" href="../styles/content.css?v=sb2">
+<link rel="stylesheet" href="../styles/highlight-github.css">
+<script src="../lib/readability.js?v=sb2"></script>
+<script src="../lib/highlight.min.js"></script>
+<script src="../content.js?v=sb2"></script>
+</head>
+<body class="frontend theme-light post-page typography-body">
+<div id="main" class="main typography use-theme-bg">
+  <div class="main-menu">
+    <h1 class="pencraft pc-reset font-pub-headings-FE5byy reset-IxiVJZ title-oOnUGd publication-name">Conserving CPU&rsquo;s cycles</h1>
+    <nav class="site-nav">
+      <a href="#">Articles</a>
+      <a href="#">About</a>
+      <button class="subscribe-btn-pill">Subscribe</button>
+    </nav>
+  </div>
+  <div class="page post-page">
+    <!-- 线上 2026-09：正文容器挂在 role="main" 的 div 上（aria-label="Post"），
+         通用选择器 [role='main'] 优先级高于 article，根会选中这个 article 的祖先 -->
+    <div aria-label="Post" role="main" class="single-post-container">
+      <div class="container">
+        <div class="single-post">
+          <div class="pencraft pc-display-contents pc-reset pubTheme-yiXxQA">
+            <!-- 线上 article 的 class 是 "typography newsletter-post post"：
+                 含 "newsletter"，会命中通用剪枝选择器 [class*='newsletter'] -->
+            <article class="typography newsletter-post post">
+              <div class="post-header published">
+                <div class="profile-hover-card-target">
+                  <a class="author-name" href="#">Andrei Lepikhov</a>
+                  <span class="author-meta">Postgres hacker &middot; Sep 2026</span>
+                </div>
+                <h1 dir="auto" class="post-title published title-X77sOw">Why your pioneering Postgres feature should start in a fork</h1>
+                <h3 class="subtitle subtitle-HEEcLo">Post-meetup thoughts on Postgres contribution</h3>
+                <div class="post-ufi">
+                  <button class="like-button"><span class="label">Like</span> (87)</button>
+                  <button class="comment-button"><span class="label">Comments</span> (9)</button>
+                  <button class="share-button"><span class="label">Share</span></button>
+                  <button class="restack-button"><span class="label">Restack</span></button>
+                </div>
+              </div>
+              <div class="visibility-check"></div>
+              <div>
+                <div class="dt-post-body">
+                  <div class="available-content">
+                    <div dir="auto" class="body markup">
+                      <p>At a Postgres meetup in Melbourne, I finally got a straight answer to a question that had been bothering me for years: why do we keep trying to push unproven, pioneering features straight into the PostgreSQL core, when a fork could give us the freedom to fail fast?</p>
+                      <p>This article is my attempt to answer that question with the argument I wish I had back then. It is not a call to abandon upstream. It is a call to be honest about where experimentation belongs.</p>
+                      <div class="captioned-image-container">
+                        <figure>
+                          <a class="image-link is-viewable-img" target="_blank" href="https://substackcdn.com/image/fetch/example">
+                            <img class="simplified-image" src="https://substackcdn.com/image/fetch/w_1456,c_limit,f_auto,q_auto:good/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F3ece504f-b088-4f41-8dca-d8a0bd40f397_800x500.svg" width="1456" height="816" alt="Conserving CPU cycles: a systems view"/>
+                          </a>
+                          <figcaption class="image-caption">Conserving CPU&rsquo;s cycles &mdash; where the time actually goes.</figcaption>
+                        </figure>
+                      </div>
+                      <h1 class="header-anchor-post">The uncomfortable logic</h1>
+                      <p>When you say &ldquo;this belongs in core&rdquo;, you are implying several things at once: that the design is settled, that the interface is frozen forever, and that every deployment out there must pay the complexity tax for your experiment. Each of those implications deserves scrutiny.</p>
+                      <blockquote>A pioneering feature is, by definition, a hypothesis. You do not ship a hypothesis to a hundred thousand production instances.</blockquote>
+                      <h1 class="header-anchor-post">Parallel queries and temporary tables</h1>
+                      <p>A fork gives you release cadence. A fork gives you the ability to break things in ways that upstream would rightly reject. Most importantly, a fork gives you an honest feedback loop with users who <strong>chose</strong> to be early adopters, instead of users who were simply there when the change landed.</p>
+                      <div class="subscription-widget-wrap">
+                        <div class="subscription-widget">
+                          <div class="subscription-widget-title">Thanks for reading! Subscribe for free to receive new posts.</div>
+                          <form>
+                            <input type="email" placeholder="Type your email&hellip;"/>
+                            <button type="button" class="subscribe-btn">Subscribe</button>
+                          </form>
+                        </div>
+                      </div>
+                      <p>None of this is to say that forks are free. They are not. You take on the maintenance burden of tracking upstream, of backporting fixes, and of explaining your divergence to confused users. That price is exactly what makes a fork a credible filter: only ideas that survive it deserve another look upstream.</p>
+                      <p>So the next time your pioneering Postgres feature is rejected from core, do not despair. That rejection is data. Take the feature to a fork, prove it in production, and come back with numbers instead of arguments.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="post-footer">
+                <span class="share-label">Share this post</span>
+                <button class="share-button">Share</button>
+                <a class="restack-link" href="#">Restack this post</a>
+              </div>
+            </article>
+            <!-- 评论区与"更多文章"：线上在 article 之外、role=main 之内 -->
+            <div class="single-post-section comments-section">
+              <h2>Comments</h2>
+              <div class="comment"><b>@depesz:</b> Interesting take, but forks die all the time.</div>
+              <div class="comment"><b>@rjuju:</b> The feedback loop argument is strong.</div>
+            </div>
+            <div class="single-post-section">
+              <div class="portable-archive empty-list">
+                <div class="portable-archive-list">
+                  <p class="portable-archive-empty dt-archive-empty-state">No posts</p>
+                </div>
+              </div>
+            </div>
+            <div class="subscribe-footer">
+              <h3>Ready for more?</h3>
+              <form class="form form-M5sC90">
+                <input type="email" placeholder="Type your email&hellip;"/>
+                <button type="button" class="subscribe-btn">Subscribe</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer class="site-footer">
+    <span>&copy; 2026 Postgres Weekly Notes</span>
+    <a href="#">Privacy</a>
+    <a href="#">Terms</a>
+  </footer>
+</div>
+</body>
+</html>

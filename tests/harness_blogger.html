@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Fostering Inclusivity with the PostgreSQL Europe Diversity Committee</title>
+<!-- 复现 karenjex.blogspot.com(2026-10)的 Blogger Contempo 主题文章页结构。
+     结构取自真实页面 DOM(2026-10-29 实测),正文为该文真实内容,
+     幻灯片图片以 data-URI SVG 占位(原为 blogger.googleusercontent.com 截图)。
+     关键特征:
+       - body.post-view.item-view(文章页标记,列表页无 item-view)
+       - 正文容器 #Blog1 的 class 是 "widget Blog"——Blogger 把整站内容区
+         都命名为 widget(列表/归档/页脚同然),与广告侧栏小部件无关
+       - 文章标题是 h3.post-title(全页无与文章同名的 h1)
+       - 每张幻灯片包在无文字的 <a><img></a> 里(Blogger 新编辑器输出)
+       - .post-outer 为 flex,.post-sidebar(Share/标签)是并列窄列 -->
+<style>
+  body { margin: 0; font-family: "Roboto", sans-serif; background: #fff; color: #000; }
+  a { color: #2196f3; text-decoration: none; }
+  .page_body { display: flex; }
+  .main-page-body-content { flex: 1 1 auto; min-width: 0; }
+  .centered-top-container { padding: 24px 48px; border-bottom: 1px solid #eee; }
+  .centered-top { display: flex; justify-content: space-between; }
+  .blog-name h1 { margin: 0 0 8px; font-size: 24px; }
+  .hero-image { height: 96px; background: #e8eaf6; }
+  main.centered-bottom { padding: 24px 48px; }
+  .post-outer-container { margin: 0 auto; max-width: 922px; }
+  .post-outer { display: flex; }
+  .post-sidebar { width: 220px; flex: none; padding-right: 16px; box-sizing: border-box; }
+  .post { flex: 1 1 auto; min-width: 0; max-width: 682px; }
+  .post-header { font-size: 14px; color: #757575; }
+  .post-title { font-size: 30px; font-weight: 400; margin: 8px 0; text-transform: uppercase; }
+  .post-body-container { font-size: 16px; line-height: 1.6; }
+  .post-body img { max-width: 100%; height: auto; display: block; margin: 8px 0; }
+  .post-footer { border-top: 1px solid #eee; margin-top: 16px; padding-top: 8px; font-size: 14px; color: #757575; }
+  .sidebar-container { width: 220px; flex: none; padding: 24px 16px; }
+  .widget.Attribution { padding: 24px 48px; color: #757575; font-size: 14px; }
+  .dim-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); display: none; }
+  .hidden { display: none; }
+</style>
+</head>
+<body class="post-view item-view version-1-3-3">
+<div class="skip-navigation"><a href="#main">Skip to main content</a></div>
+<div class="page">
+  <div class="page_body">
+    <div class="main-page-body-content">
+      <header class="centered-top-container">
+        <div class="centered-top">
+          <div class="back-button-container"><div class="back-button">&nbsp;</div></div>
+          <div class="search"><button>🔍 Search</button></div>
+          <div class="blog-name">
+            <h1><a href="#">Karen Jex</a></h1>
+            <p>I've spent my career so far working/playing with databases (exclusively PostgreSQL for several years now). I'm currently a Senior Solutions Architect and I'm on the PostgreSQL Europe board of directors.</p>
+            <nav><ul><li><a href="#">README</a></li><li><a href="#">Conf Talks 2025</a></li></ul></nav>
+          </div>
+        </div>
+      </header>
+      <div class="hero-image"></div>
+      <main class="centered-bottom" id="main">
+        <div class="main section" id="page_body">
+          <div class="widget Blog" id="Blog1">
+            <div class="blog-posts hfeed container">
+              <div class="post-outer-container">
+                <div class="post-outer">
+                  <div class="post-sidebar">
+                    <div class="post-sidebar-item post-share-buttons"><div class="share-buttons">Share</div></div>
+                    <div class="post-sidebar-item post-sidebar-labels">
+                      Labels
+                      <ul><li><a href="#">conference</a></li><li><a href="#">database</a></li><li><a href="#">diversity</a></li><li><a href="#">slides</a></li></ul>
+                    </div>
+                  </div>
+                  <div class="post">
+                    <script type="application/ld+json">{"@context":"http://schema.org","@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"https://karenjex.blogspot.com/2026/10/fostering-inclusivity-with-postgresql.html"},"headline":"Fostering Inclusivity with the PostgreSQL Europe Diversity Committee"}</script>
+                    <div class="post-header"><a href="#">October 26, 2026</a></div>
+                    <a></a>
+                    <h3 class="post-title entry-title">Fostering Inclusivity with the PostgreSQL Europe Diversity Committee</h3>
+                    <div class="post-body-container">
+                      <div class="post-body entry-content float-container" id="post-body-1234567890">
+                        <p>As promised during the session, I'm sharing the slides from the "Fostering Inclusivity with the PostgreSQL Europe Diversity Committee" presentation at the <a href="#">New PostgreSQL Community Members - Summit</a> at <a href="#">PostgreSQL Conference Europe (PGConf.EU) 2026</a>.</p>
+                        <a href="#"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='338'%3E%3Crect width='600' height='338' fill='%2324639B'/%3E%3Ctext x='50%25' y='50%25' fill='%23fff' font-family='sans-serif' font-size='40' text-anchor='middle'%3ESlide 01%3C/text%3E%3C/svg%3E" width="600" height="338" alt="Slide 01: Diversity Committee logo"></a><br />
+                        <p>The community day sessions weren't recorded, so there won't be a video of this one. I've made an attempt at a transcript to go with the slides!</p>
+                        <br />
+                        <a href="#"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='338'%3E%3Crect width='600' height='338' fill='%231565C0'/%3E%3Ctext x='50%25' y='50%25' fill='%23fff' font-family='sans-serif' font-size='40' text-anchor='middle'%3ESlide 02%3C/text%3E%3C/svg%3E" width="600" height="338" alt="Slide 02: Dreams of just quietly getting on with techie stuff"></a><br />
+                        <p>As with most people in the Postgres community, I wear multiple hats.</p>
+                        <ul>
+                          <li>In my day job, I'm a Senior Software Engineer at <a href="#">Snowflake</a>.</li>
+                          <li>I talk about databases at Postgres events and at developer events to help spread the love for Postgres outside of the Postgres community.</li>
+                          <li>I'm on the org team for PGConf.EU.</li>
+                          <li>I chair the PostgreSQL Europe (PGEU) Diversity Committee.</li>
+                          <li>And I dream of "just quietly getting on with techie stuff"!</li>
+                        </ul>
+                        <a href="#"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='338'%3E%3Crect width='600' height='338' fill='%230D47A1'/%3E%3Ctext x='50%25' y='50%25' fill='%23fff' font-family='sans-serif' font-size='40' text-anchor='middle'%3ESlide 03%3C/text%3E%3C/svg%3E" width="600" height="338" alt="Slide 03: Different types of diversity"></a><br />
+                        <p>The PGEU Diversity committee wants to encourage increased diversity of all kinds within the Postgres Europe community. Whether that's ethnic diversity, gender diversity, work background, education, socioeconomic situation...</p>
+                        <a href="#"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='338'%3E%3Crect width='600' height='338' fill='%231976D2'/%3E%3Ctext x='50%25' y='50%25' fill='%23fff' font-family='sans-serif' font-size='40' text-anchor='middle'%3ESlide 04%3C/text%3E%3C/svg%3E" width="600" height="338" alt="Slide 04: Why?"></a><br />
+                        <p>Why do we have a diversity committee?</p>
+                        <p>Because we know that diversity is good for the whole Postgres project. Diverse people bring unique skills and viewpoints, making the Postgres project better for all of us.</p>
+                        <a href="#"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='338'%3E%3Crect width='600' height='338' fill='%231E88E5'/%3E%3Ctext x='50%25' y='50%25' fill='%23fff' font-family='sans-serif' font-size='40' text-anchor='middle'%3ESlide 05%3C/text%3E%3C/svg%3E" width="600" height="338" alt="Slide 05: What are our goals?"></a><br />
+                        <p>One of our main goals is to make sure that everyone feels welcomed, represented, and valued within our community. and I know that the vast majority of people in the Postgres community also want everyone to feel welcome.</p>
+                        <p>But if you look around, and you don't see anyone else who looks like you, or who does the same type of job as you, or who has the same type of background as you, it can sometimes be hard to believe that you really belong.</p>
+                        <a href="#"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='338'%3E%3Crect width='600' height='338' fill='%232196F3'/%3E%3Ctext x='50%25' y='50%25' fill='%23fff' font-family='sans-serif' font-size='40' text-anchor='middle'%3ESlide 06%3C/text%3E%3C/svg%3E" width="600" height="338" alt="Slide 06: 2025 Conference Org Team and Lineup"></a><br />
+                        <p>This is an anonymised but sadly pretty accurate picture of the org team and the speaker lineup for a Postgres event in Europe in 2025, so it's easy to see why sometimes not everyone feels represented.</p>
+                        <p>Fortunately, the vast majority of the folks in the Postgres community really do want people to feel welcome. We just need to make sure they have the knowledge and the tools available to them to make that a reality at all of our events and in all of the spaces where Postgres folks gather, whether that's in real life or online.</p>
+                        <a href="#"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='338'%3E%3Crect width='600' height='338' fill='%2342A5F5'/%3E%3Ctext x='50%25' y='50%25' fill='%23fff' font-family='sans-serif' font-size='40' text-anchor='middle'%3ESlide 07%3C/text%3E%3C/svg%3E" width="600" height="338" alt="Slide 07: PGEU Diversity Committee Members"></a><br />
+                        <p>These are the founding members of the Diversity Task Force, as we were known at the time. The photo was taken at PGConf.EU 2024 in Athens, where we had our kick-off meeting. We had sticky notes and whiteboards around the room whilst we discussed and defined our initial goals and started to put plans in place.</p>
+                        <p>We're very fortunate that many of the original Task force members have continued working with us in our continued efforts on the Diversity Committee. <a href="#">Floor Drees</a>, <a href="#">Jimmy Angelakos</a>, and <a href="#">Stefanie Janine Stölting</a> are still on the committee. <a href="#">Stacey Haysler</a> is still very kindly helping us out as an advisor from the <a href="#">United States PostgreSQL Association (PgUS)</a>. PgUS is several years ahead of us in putting these efforts in place, and Stacey and I work closely together to share ideas and to make sure we're not always re-inventing the wheel.</p>
+                        <p>Flavio Gurgel, Gülçin Yıldırım Jelínek and Valeria Kaplan were instrumental in getting the committee up and running but have since stepped down from the committee due to other commitments.</p>
+                        <p>New members <a href="#">José Antonio Morcillo Valenciano</a>, <a href="#">Cornelia Biacsics</a> and <a href="#">Martins Otun</a> have since come on board in their place.</p>
+                        <a href="#">https://www.postgresql.eu/diversity/diversity_committee/</a>
+                        <a href="#"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='338'%3E%3Crect width='600' height='338' fill='%2364B5F6'/%3E%3Ctext x='50%25' y='50%25' fill='%23fff' font-family='sans-serif' font-size='40' text-anchor='middle'%3ESlide 08%3C/text%3E%3C/svg%3E" width="600" height="338" alt="Slide 08: Achievements 2024-25"></a><br />
+                        <p>This is a slide that I used in a talk at PGConf.dev 2025 where I shared the things we'd achieved so far.</p>
+                        <p>Up to that point, we'd been doing a lot of background work:</p>
+                        <ul>
+                          <li>Defining our goals and short term actions.</li>
+                          <li>Research and planning.</li>
+                          <li>Setting up our infrastructure.</li>
+                          <li>Agreeing a budget with the PostgreSQL Europe (PGEU) Board, who provide our funding.</li>
+                          <li>Designing a logo and creating stickers.</li>
+                        </ul>
+                        <p>But we also:</p>
+                        <ul>
+                          <li>Set up the first Diversity Celebration Board at PGConf.EU 2025.</li>
+                          <li>Distributed tickets for various conferences.</li>
+                          <li>Updated and shared guidelines for talk selection committees to help them get a more diverse lineup at events.</li>
+                        </ul>
+                        <p>"* Now the Community Celebration Board."</p>
+                        <a href="#"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='338'%3E%3Crect width='600' height='338' fill='%2390CAF9'/%3E%3Ctext x='50%25' y='50%25' fill='%23000' font-family='sans-serif' font-size='40' text-anchor='middle'%3ESlide 09%3C/text%3E%3C/svg%3E" width="600" height="338" alt="Slide 09: PGConf.EU 2026"></a><br />
+                        <p>These are the things we've put in place for PGConf.EU 2026. I'm super proud of everything the Diversity Committee members have achieved this year.</p>
+                        <ul>
+                          <li>We've granted Travel Scholarships to folks who wouldn't otherwise have had the means to attend the conference.</li>
+                          <li>For the 2nd year, we're a Sunflower Friendly event, supporting the <a href="#">Hidden Disabilities Sunflower</a> lanyards.</li>
+                          <li>We've got the new Conference Buddies scheme (thank you, Cornelia) where new attendees can be paired up with an experienced PGConf.EU attendee to help them navigate the event.</li>
+                          <li>We've got the Community Celebration Board again, now with activities like the badge/button maker so you can design and wear your own Postgres celebration.</li>
+                          <li>We once again had a Quiet Room available, complete with comfy chairs, fidget toys and earplugs, as a space for attendees to rest and decompress.</li>
+                          <li>New for this year, we brought you Conference Bingo - a chance to have a friendly competition with friends and colleagues to see who's done more conference activities.</li>
+                        </ul>
+                        <a href="#"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='338'%3E%3Crect width='600' height='338' fill='%23E3F2FD'/%3E%3Ctext x='50%25' y='50%25' fill='%23000' font-family='sans-serif' font-size='40' text-anchor='middle'%3ESlide 10%3C/text%3E%3C/svg%3E" width="600" height="338" alt="Slide 10: Plans"></a><br />
+                        <p>We have plenty of other ideas for future activities and initiatives, but we really want to put in place the things that the community wants the most, and the things that are the most important/impactful. Please don't hesitate to contact us and share your suggestions.</p>
+                        <a href="#"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='338'%3E%3Crect width='600' height='338' fill='%23BBDEFB'/%3E%3Ctext x='50%25' y='50%25' fill='%23000' font-family='sans-serif' font-size='40' text-anchor='middle'%3ESlide 11%3C/text%3E%3C/svg%3E" width="600" height="338" alt="Slide 11: How to help"></a><br />
+                        <p>Even if you don't want to get involved in any official Diversity Committee work, there are lots of simple, everyday things that all of us can do to help make the community more inclusive and welcoming. Things like:</p>
+                        <ul>
+                          <li>Try to use inclusive language, and call out the people around you if they say or do things that aren't helpful.</li>
+                          <li>Learn about and challenge your own unconscious bias.</li>
+                          <li>Practice empathy and be kind and patient.</li>
+                          <li>Listen to what underrepresented folks have to say, and amplify their voices</li>
+                          <li>Like and share the Diversity Committee's social media posts to help us get the word out.</li>
+                        </ul>
+                        <a href="#"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='338'%3E%3Crect width='600' height='338' fill='%2390A4AE'/%3E%3Ctext x='50%25' y='50%25' fill='%23fff' font-family='sans-serif' font-size='40' text-anchor='middle'%3ESlide 12%3C/text%3E%3C/svg%3E" width="600" height="338" alt="Slide 12: Keep in Touch"></a><br />
+                        <p>To find out more about the task force, including reading about each of the committee members, visit the PGEU website (link in QR code) And follow our LinkedIn Page or connect with us on Mastodon or Bluesky to stay up to date. And most importantly - pick up a sticker for your laptop! Not only do they look adorable, but they're great conversation starters.</p>
+                        <ul>
+                          <li>Telegram: https://t.me/+_uR_iRsvDDY4OTQ0</li>
+                          <li>Website: https://www.postgresql.eu/diversity/</li>
+                          <li>Linkedin: https://www.linkedin.com/showcase/postgresql-europe-diversity-task-force</li>
+                          <li>Mastodon: @PostgreSQLEuropeDiversity@hachyderm.io</li>
+                          <li>Bluesky: @pgeudiversity.bsky.social</li>
+                        </ul>
+                        <a href="#"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='338'%3E%3Crect width='600' height='338' fill='%23CFD8DC'/%3E%3Ctext x='50%25' y='50%25' fill='%23000' font-family='sans-serif' font-size='40' text-anchor='middle'%3ESlide 13%3C/text%3E%3C/svg%3E" width="600" height="338" alt="Slide 13: We need you!"></a><br />
+                        <p>But, of course, diversity and inclusion isn't something that can just be implemented by a committee!</p>
+                        <p>Everyone in the community has a role to play and can make a difference in their own way. You obviously don't need our permission or blessing to implement things to improve diversity and inclusion, But if there's anything we can do to help with whatever it is you want to do, please let us know, and we'd love to hear about the things you're doing, and help you to get the word out to the rest of the community.</p>
+                        <a href="#"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='338'%3E%3Crect width='600' height='338' fill='%23B0BEC5'/%3E%3Ctext x='50%25' y='50%25' fill='%23000' font-family='sans-serif' font-size='40' text-anchor='middle'%3ESlide 14%3C/text%3E%3C/svg%3E" width="600" height="338" alt="Slide 14: Thank you"></a><br />
+                        <p>Thank you for reading!</p>
+                        <p>I already shared the Diversity Committee contact details, and here's how to get in touch with me. I'd love to hear from you:</p>
+                        <p>LinkedIn: <a href="#">https://www.linkedin.com/in/karenhjex/</a> Mastodon: @karenhjex@mastodon.online Bluesky: @karenhjex.bsky.social</p>
+                      </div>
+                    </div>
+                    <div class="post-footer">
+                      <div class="post-share-buttons">Share</div>
+                      <div class="post-labels">Labels: <a href="#">conference</a>, <a href="#">database</a>, <a href="#">diversity</a>, <a href="#">slides</a></div>
+                    </div>
+                  </div>
+                </div>
+                <section class="comments" id="comments"><a href="#"></a></section>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+    <aside class="sidebar-container container sidebar-invisible">
+      <div class="section" id="sidebar">
+        <div class="widget PageList" id="PageList2">
+          <h3 class="title">Contents</h3>
+          <div class="widget-content">
+            <ul><li><a href="#">Home</a></li><li><a href="#">README</a></li><li><a href="#">Conf Talks 2025</a></li><li><a href="#">Conf Talks 2024</a></li><li><a href="#">Conf Talks 2023</a></li></ul>
+          </div>
+        </div>
+        <div class="widget BlogArchive" id="BlogArchive1">
+          <details class="collapsible extendable">
+            <summary><div class="collapsible-title">Previous Posts</div></summary>
+            <div class="widget-content"><div id="ArchiveList"></div></div>
+          </details>
+        </div>
+      </div>
+    </aside>
+  </div>
+  <footer class="footer section" id="footer">
+    <div class="widget Attribution" id="Attribution1"><div class="widget-content"><div class="blogger">Powered by Blogger</div></div></div>
+  </footer>
+</div>
+<div class="dim-overlay hidden" id="subscribe-dim-overlay"></div>
+<div class="dim-overlay hidden"></div>
+<script>window.chrome={runtime:{onMessage:{addListener(fn){window.__crListener=fn;}}}};window.__crToggle=function(){window.__crListener({type:"CLEAN_READ_TOGGLE"},null,function(){});};</script>
+<script src="../lib/readability.js"></script>
+<script src="../content.js"></script>
+</body>
+</html>

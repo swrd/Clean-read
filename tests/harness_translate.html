@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Translation harness — bilingual smoke test</title>
+<!-- 真实扩展由 background insertCSS 注入样式，harness 直接引入以还原面板/译文样式 -->
+<link rel="stylesheet" href="../styles/content.css">
+<style>body{font-family:sans-serif;max-width:800px;margin:40px auto;color:#222}
+h1{border-bottom:2px solid #ccc}blockquote{background:#f6f8fa;padding:12px;border-left:4px solid #999}
+pre{background:#f6f8fa;padding:12px;overflow-x:auto}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:6px}
+#cr-controls{position:fixed;top:8px;left:8px;z-index:99999;display:flex;gap:6px;background:#fff;border:1px solid #999;padding:6px}
+#cr-controls button{cursor:pointer}</style>
+<script>
+// 与其他 harness 相同的 chrome 桩思路，但补上翻译消息的模拟后台：
+// CLEAN_READ_TRANSLATE → 延迟返回「【译】原文前缀」，并按微软引擎支持批量。
+window.chrome = {
+  runtime: {
+    onMessage: { addListener(fn) { window.__crListener = fn; } },
+    sendMessage(msg, cb) {
+      if (msg && msg.type === "CLEAN_READ_TRANSLATE") {
+        setTimeout(() => {
+          cb({ ok: true, translations: msg.texts.map((t) => "【译】" + t.replace(/\n/g, " ").slice(0, 60)) });
+        }, 120);
+        return;
+      }
+      setTimeout(() => cb({ ok: false, error: "unknown msg" }), 0);
+    }
+  }
+};
+</script>
+</head>
+<body>
+<div id="cr-controls">
+  <button id="b-toggle">Toggle</button>
+  <button id="b-translate">Translate (via FAB API)</button>
+  <button id="b-check">Run checks</button>
+  <span id="cr-check-out"></span>
+</div>
+<nav><a href="#">Site nav</a> <a href="#">Menu</a></nav>
+<article>
+  <h1>The Bilingual Harness Article</h1>
+  <p>This is the first paragraph of an English technical article used to verify bilingual insertion, progress accounting and restore behavior.</p>
+  <h2>Code must stay untranslated</h2>
+  <pre><code class="language-js">const x = 42; // this comment must remain untouched</code></pre>
+  <p>A paragraph right after the code block to ensure sibling insertion works there.</p>
+  <blockquote>
+    <p>Quoted sentence one.</p>
+    <p>Quoted sentence two — the whole quote is a single unit.</p>
+  </blockquote>
+  <ul>
+    <li>Outer item one
+      <ul><li>Nested item — must not be translated twice</li></ul>
+    </li>
+    <li>Outer item two</li>
+  </ul>
+  <table>
+    <tr><th>Column A</th><th>Column B</th></tr>
+    <tr><td>v1 boundary</td><td>table text stays original</td></tr>
+  </table>
+  <figure><figcaption>Figure caption should be translated.</figcaption></figure>
+  <p>Final paragraph with <a href="#">a link</a> inline.</p>
+  <!-- 长文垫片：验证按需翻译（滚动到哪翻到哪）。带透明边框以免被空壳收拢隐藏 -->
+  <div style="height:2800px;border-top:1px solid transparent"></div>
+  <p>Lazy paragraph one — far below the initial viewport.</p>
+  <p>Lazy paragraph two — should only translate after scrolling down.</p>
+  <h2>Lazy section heading near the end</h2>
+  <p>Lazy paragraph three near the article end.</p>
+</article>
+<footer>Site footer — should be pruned or hidden.</footer>
+<script>
+function callToggle() { window.__crListener({ type: "CLEAN_READ_TOGGLE" }, null, function () {}); }
+document.getElementById("b-toggle").addEventListener("click", callToggle);
+document.getElementById("b-translate").addEventListener("click", () => {
+  document.querySelector('[data-action="translate"]').click();
+});
+document.getElementById("b-check").addEventListener("click", runChecks);
+// 断言输出到页面，供自动化读取
+function runChecks() {
+  const out = [];
+  const tr = document.querySelectorAll("[data-clean-read-tr]");
+  const trText = document.querySelectorAll(".__clean-read-tr-text__");
+  const active = !!window.__cleanReadActive;
+  const errors = document.querySelectorAll(".__clean-read-tr-error__");
+  out.push("active=" + active);
+  out.push("trBoxes=" + tr.length);
+  out.push("trErrors=" + errors.length);
+  const preTr = document.querySelectorAll("pre [data-clean-read-tr], table [data-clean-read-tr]");
+  out.push("inPreOrTable=" + preTr.length);
+  const li = document.querySelectorAll("li");
+  let nestedDup = 0;
+  li.forEach((n) => { if (n.parentElement && n.parentElement.tagName === "UL" &&
+    n.parentElement.parentElement && n.parentElement.parentElement.tagName === "LI" &&
+    n.parentElement.parentElement.querySelector(":scope > [data-clean-read-tr]")) nestedDup++; });
+  out.push("liCount=" + li.length);
+  const h1Tr = document.querySelector("h1") && document.querySelector("h1").nextSibling;
+  out.push("h1NextIsTr=" + !!(h1Tr && h1Tr.nodeType === 1 && h1Tr.hasAttribute("data-clean-read-tr")));
+  const fabTr = document.querySelector('[data-action="translate"]');
+  out.push("fabBtn=" + (fabTr ? fabTr.textContent : "none"));
+  // 导出应不含译文
+  const mdPromise = window.__crBuildMarkdown ? window.__crBuildMarkdown() : Promise.resolve("");
+  mdPromise.then((md) => {
+    out.push("mdHasTranslation=" + (md.includes("【译】")));
+    document.getElementById("cr-check-out").textContent = out.join(" | ");
+    window.__crCheckResult = out.join(" | ");
+  });
+}
+window.addEventListener("load", () => setTimeout(callToggle, 50));
+</script>
+<script src="../content.js"></script>
+</body>
+</html>

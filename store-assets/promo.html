@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Clean Read promo generator</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; }
+  body {
+    background: linear-gradient(135deg, #1e3fae 0%, #2563eb 46%, #4f8dfd 100%);
+    font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
+    color: #fff;
+    display: flex;
+    align-items: center;
+  }
+  .wrap { display: flex; align-items: center; gap: var(--gap); padding: 0 var(--pad); width: 100%; }
+  .left { flex: 1 1 auto; min-width: 0; }
+  .logo-row { display: flex; align-items: center; gap: var(--logoGap); margin-bottom: var(--titleMt); }
+  .logo-ball { width: var(--logoSize); height: var(--logoSize); border-radius: 50%;
+    background: rgba(255,255,255,0.14); border: 2px solid rgba(255,255,255,0.35);
+    display: inline-flex; align-items: center; justify-content: center; flex: none; }
+  h1 { font-size: var(--titleSize); font-weight: 800; letter-spacing: 1px; white-space: nowrap; }
+  .sub { font-size: var(--subSize); color: rgba(255,255,255,0.72); margin-top: var(--subMt); font-weight: 400; }
+  .feats { margin-top: var(--featsMt); display: flex; flex-direction: column; gap: var(--featGap); }
+  .feat { display: flex; align-items: center; gap: var(--dotGap); font-size: var(--featSize); font-weight: 500; }
+  .feat .dot { width: var(--dotSize); height: var(--dotSize); border-radius: 50%;
+    background: #a9c9f8; flex: none; }
+  .feat b { font-weight: 700; }
+  .new-tag { display: inline-block; background: #fbbf24; color: #78350f; border-radius: 4px;
+    font-size: var(--tagSize); font-weight: 700; padding: 0 6px; margin-right: 8px; vertical-align: 2px; }
+  /* 右侧双语阅读示意卡 */
+  .mock { flex: none; width: var(--mockW); background: #fff; border-radius: 14px;
+    box-shadow: 0 18px 50px rgba(0, 20, 80, 0.35); padding: var(--mockPad); color: #24292f; }
+  .mock .line-title { height: var(--mTitleH); width: 62%; border-radius: 4px; background: #d8dee6; }
+  .mock .line-en { height: var(--mLineH); border-radius: 4px; background: #4b5563; margin-top: var(--mGap); }
+  .mock .line-tr { height: var(--mLineH); width: 84%; border-radius: 4px; background: #9db2e8; margin-top: calc(var(--mGap) * 0.55); }
+  .mock .code { background: #0f172a; border-radius: 8px; height: var(--mCodeH); margin-top: var(--mGap);
+    position: relative; }
+  .mock .code::before { content: ""; position: absolute; left: 14px; top: 45%; width: 55%; height: 4px;
+    border-radius: 2px; background: #334155; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="left">
+    <div class="logo-row">
+      <span class="logo-ball">
+        <svg id="logo-svg" width="58%" height="58%" viewBox="0 0 24 24" fill="none" stroke="#fff"
+             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+        </svg>
+      </span>
+      <h1 id="title"></h1>
+    </div>
+    <div class="sub" id="sub"></div>
+    <div class="feats" id="feats"></div>
+  </div>
+  <div class="mock" id="mock">
+    <div class="line-title"></div>
+    <div class="line-en"></div><div class="line-tr"></div>
+    <div class="line-en" style="width:92%"></div><div class="line-tr" style="width:70%"></div>
+    <div class="code"></div>
+    <div class="line-en" style="width:80%"></div><div class="line-tr" style="width:66%"></div>
+  </div>
+</div>
+<script>
+// 参数：#w=1400&h=560&lang=zh|en  （body 尺寸随参数，两种宣传图尺寸复用同一页）
+const P = new URLSearchParams(location.hash.replace(/^#/, ""));
+const W = +(P.get("w") || 1400), H = +(P.get("h") || 560);
+const LANG = P.get("lang") || "zh";
+document.body.style.width = W + "px";
+document.body.style.height = H + "px";
+
+const big = W >= 1000;
+const T = LANG === "en" ? {
+  title: "Clean Read",
+  sub: "A focused reading mode built for tech articles",
+  feats: [
+    ["One click: ads, sidebars and comments — gone", false],
+    ["Code blocks kept as-is, highlighted, hover to copy", false],
+    ["Bilingual translation as you scroll — Google free engine, no setup", true],
+    ["Markdown export · position memory · zero-warning install", false]
+  ],
+  mock: !big ? false : true
+} : {
+  title: LANG === "en" ? "Clean Read" : "净化阅读 Clean Read",
+  sub: "为技术文章打造的专注阅读模式",
+  feats: [
+    ["一键净化：广告、侧栏、评论区全部消失", false],
+    ["代码块原样保留 · 语法高亮 · 悬停复制", false],
+    ["双语翻译：滚动到哪翻到哪，谷歌免费引擎零配置", true],
+    ["一键导出 Markdown · 阅读位置记忆 · 安装零警告", false]
+  ],
+  mock: big
+};
+document.getElementById("title").textContent = T.title;
+document.getElementById("sub").textContent = T.sub;
+const feats = document.getElementById("feats");
+T.feats.forEach(([text, isNew]) => {
+  const row = document.createElement("div");
+  row.className = "feat";
+  const dot = document.createElement("span");
+  dot.className = "dot";
+  row.appendChild(dot);
+  const span = document.createElement("span");
+  if (isNew) {
+    const tag = document.createElement("span");
+    tag.className = "new-tag";
+    tag.textContent = LANG === "en" ? "NEW" : "新";
+    span.appendChild(tag);
+  }
+  span.appendChild(document.createTextNode(text));
+  row.appendChild(span);
+  feats.appendChild(row);
+});
+document.getElementById("mock").style.display = T.mock ? "block" : "none";
+
+// 尺寸变量：marquee 1400x560 / small 440x280 两档
+const root = document.documentElement.style;
+if (big) {
+  root.setProperty("--pad", "72px");
+  root.setProperty("--gap", "56px");
+  root.setProperty("--logoSize", "96px");
+  root.setProperty("--logoGap", "22px");
+  root.setProperty("--titleMt", "0px");
+  root.setProperty("--titleSize", "72px");
+  root.setProperty("--subSize", "26px");
+  root.setProperty("--subMt", "14px");
+  root.setProperty("--featsMt", "34px");
+  root.setProperty("--featGap", "18px");
+  root.setProperty("--featSize", "25px");
+  root.setProperty("--dotGap", "16px");
+  root.setProperty("--dotSize", "11px");
+  root.setProperty("--tagSize", "14px");
+  root.setProperty("--mockW", "330px");
+  root.setProperty("--mockPad", "26px");
+  root.setProperty("--mTitleH", "16px");
+  root.setProperty("--mLineH", "11px");
+  root.setProperty("--mGap", "16px");
+  root.setProperty("--mCodeH", "64px");
+} else {
+  root.setProperty("--pad", "30px");
+  root.setProperty("--gap", "22px");
+  root.setProperty("--logoSize", "44px");
+  root.setProperty("--logoGap", "12px");
+  root.setProperty("--titleMt", "0px");
+  root.setProperty("--titleSize", "31px");
+  root.setProperty("--subSize", "13px");
+  root.setProperty("--subMt", "6px");
+  root.setProperty("--featsMt", "16px");
+  root.setProperty("--featGap", "10px");
+  root.setProperty("--featSize", "14.5px");
+  root.setProperty("--dotGap", "10px");
+  root.setProperty("--dotSize", "6px");
+  root.setProperty("--tagSize", "10px");
+  root.setProperty("--mockW", "118px");
+  root.setProperty("--mockPad", "12px");
+  root.setProperty("--mTitleH", "8px");
+  root.setProperty("--mLineH", "6px");
+  root.setProperty("--mGap", "9px");
+  root.setProperty("--mCodeH", "30px");
+}
+window.__promoReady = true;
+</script>
+</body>
+</html>

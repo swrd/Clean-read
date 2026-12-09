@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>5 Git Commands That Can Save Your Work: Deleted Branches, Bad Commits - DevToolkit Weekly</title>
+<script>
+// 英文版演示页：chrome 桩带 en 文案表，让净化 UI（悬浮球/复制按钮）渲染英文
+const CR_EN = {
+  copy: "Copy", copyAria: "Copy code", copying: "Copying…", copied: "Copied ✓", copyFailed: "Copy failed",
+  labelFont: "Font size", labelWidth: "Width",
+  fontDecTitle: "Smaller text (Alt+-)", fontIncTitle: "Larger text (Alt+=)",
+  widthDecTitle: "Narrower text column (Alt+[)", widthIncTitle: "Wider text column (Alt+])",
+  exportBtn: "⬇ Export Markdown", exportTitle: "Export the cleaned article as a Markdown file",
+  exitBtn: "Exit reading (Esc)", exitTitle: "Exit Clean Read (Esc / Ctrl+Shift+R)",
+  fabAria: "Clean Read settings",
+  translateBtn: "🌐 Translate", translateTitle: "Translate the article into your target language (bilingual, Alt+T)",
+  translating: "Translating", restoreOriginal: "↩ Show original",
+  translatePartialFail: "⚠️ Some paragraphs failed — click the red Retry button",
+  translateFailUnit: "Translation failed", trRetry: "Retry",
+  toastNothingToTranslate: "⚠️ Nothing to translate",
+  toastNoEngineConfig: "⚠️ Complete the engine settings in Translation settings first",
+  toastSettingsSaved: "✅ Translation settings saved",
+  settingsBtn: "⚙ Translation settings", settingsTitle: "Translation settings",
+  labelEngine: "Engine", labelTarget: "Target language",
+  labelAutoTranslate: "Auto-translate", autoTranslateHint: "translate automatically when entering reading view",
+  labelDeeplKey: "DeepL API Key",
+  deeplHint: "Sign up for the free tier (500,000 chars/month): www.deepl.com/pro-api · Keys ending with :fx automatically use the free endpoint",
+  labelLlmBaseUrl: "API base URL", labelLlmKey: "API Key", labelLlmModel: "Model",
+  llmHintGemini: "Free option: Google AI Studio free keys — after signing up, set Base URL to https://generativelanguage.googleapis.com/v1beta/openai and Model to gemini-3.5-flash-lite",
+  llmHintSilicon: "Works in China directly: SiliconFlow (free tier with some permanently-free small models) — set Base URL to https://api.siliconflow.cn/v1",
+  settingsSave: "Save", settingsCancel: "Cancel",
+  engineGoogle: "Google (free)", engineDeepl: "DeepL (API key)", engineLlm: "LLM (OpenAI-compatible)",
+  toastNoArticle: "⚠️ No article detected", toastSnapshotFail: "⚠️ Page too complex to snapshot",
+  toastNoExport: "⚠️ No article content to export", toastExported: "✅ Markdown exported", toastExportFail: "⚠️ Export failed"
+};
+window.chrome = {
+  runtime: { onMessage: { addListener(fn) { window.__crListener = fn; } } },
+  i18n: { getMessage: (k) => CR_EN[k] || "" }
+};
+window.__crToggle = function () { window.__crListener({ type: "CLEAN_READ_TOGGLE" }, null, function () {}); };
+</script>
+<link rel="stylesheet" href="../../styles/clean.css?v=demoen1">
+<link rel="stylesheet" href="../../styles/content.css?v=demoen1">
+<link rel="stylesheet" href="../../styles/highlight-github.css">
+<script src="../../lib/readability.js"></script>
+<script src="../../lib/highlight.min.js"></script>
+<script src="../../lib/hl-bash.min.js"></script>
+<script src="../../content.js?v=demoen1"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #eef1f5; font-family: "Segoe UI", -apple-system, "Helvetica Neue", Arial, sans-serif; color: #26303b; }
+  a { color: #2563eb; text-decoration: none; }
+  .site-nav { background: #fff; border-bottom: 1px solid #e2e8f0; padding: 0 32px; height: 56px;
+    display: flex; align-items: center; gap: 28px; position: sticky; top: 0; z-index: 5; }
+  .site-nav .logo { font-weight: 700; font-size: 18px; color: #0f172a; }
+  .site-nav a { font-size: 14px; color: #475569; }
+  .site-nav .search { margin-left: auto; border: 1px solid #cbd5e1; border-radius: 6px;
+    padding: 6px 12px; font-size: 13px; color: #94a3b8; width: 180px; }
+  .banner-ad { background: linear-gradient(90deg, #ede9fe, #dbeafe); color: #5b21b6;
+    text-align: center; padding: 9px; font-size: 13px; }
+  .layout { max-width: 1120px; margin: 0 auto; display: grid;
+    grid-template-columns: 1fr 300px; gap: 28px; padding: 28px 20px 60px; }
+  .post { background: #fff; border-radius: 10px; padding: 36px 40px; border: 1px solid #e6eaf0; }
+  .post h1 { font-size: 25px; line-height: 1.45; color: #101828; margin-bottom: 12px; }
+  .post .meta { font-size: 13px; color: #8a94a6; margin-bottom: 26px; }
+  .post h2 { font-size: 18px; margin: 30px 0 12px; color: #16213a; }
+  .post p { margin: 12px 0; line-height: 1.9; font-size: 15.5px; }
+  .post ul, .post ol { margin: 12px 0 12px 24px; line-height: 1.9; font-size: 15.5px; }
+  .post blockquote { border-left: 4px solid #cbd5e1; background: #f4f6f9; color: #5a6676;
+    padding: 10px 16px; margin: 14px 0; font-size: 14.5px; }
+  .post code { font-family: Consolas, "Cascadia Mono", Menlo, monospace; }
+  .post pre { background: #0f172a; color: #e2e8f0; border-radius: 10px; padding: 18px 22px;
+    overflow-x: auto; font-size: 13.5px; line-height: 1.75; margin: 16px 0; }
+  .post pre .cm { color: #7c8db0; }
+  .post-comments { background: #fff; border: 1px solid #e6eaf0; border-radius: 10px;
+    margin-top: 24px; padding: 24px 28px; }
+  .post-comments h3 { font-size: 16px; margin-bottom: 14px; }
+  .post-comments .c { border-top: 1px solid #eef2f7; padding: 12px 0; font-size: 14px; }
+  .post-comments .c b { color: #334155; }
+  .post-comments .c span { color: #8a94a6; font-size: 12.5px; margin-left: 8px; }
+  .sidebar > div { background: #fff; border: 1px solid #e6eaf0; border-radius: 10px;
+    padding: 18px 20px; margin-bottom: 20px; }
+  .sidebar h4 { font-size: 14.5px; margin-bottom: 12px; color: #1e293b; }
+  .sidebar ul { list-style: none; }
+  .sidebar li { font-size: 13.5px; padding: 7px 0; border-bottom: 1px dashed #eef2f7; color: #475569; }
+  .ad-card { text-align: center; }
+  .ad-card .box { background: #fef3c7; border-radius: 8px; padding: 26px 10px; color: #92400e;
+    font-size: 13px; }
+  .tags a { display: inline-block; background: #f1f5f9; border-radius: 999px; padding: 3px 12px;
+    font-size: 12px; color: #64748b; margin: 0 6px 6px 0; }
+</style>
+</head>
+<body>
+<nav class="site-nav">
+  <span class="logo">🛠️ DevToolkit Weekly</span>
+  <a href="#">Home</a><a href="#">Columns</a><a href="#">Courses</a><a href="#">Interview Prep</a><a href="#">About</a>
+  <span class="search">🔍 Search articles…</span>
+</nav>
+<div class="banner-ad">🎉 Annual membership 50% off for a limited time! Unlock all premium columns and video courses →</div>
+
+<div class="layout">
+  <main>
+    <article id="post">
+      <div class="post">
+        <h1>5 Git Commands That Can Save Your Work: Deleted Branches, Bad Commits</h1>
+        <div class="meta">By dev_oldwang · 2026-08-18 09:30 · 48,219 views · Category: Tooling</div>
+
+        <p>Every Git user has had that heart-stopping moment: half a second after hitting <code>git reset --hard</code> you remember the uncommitted work it just destroyed, or you <code>git branch -D</code> a branch that was never merged. The good news: in Git, almost nothing is truly unrecoverable. These five commands are worth memorizing.</p>
+
+        <h2>1. Undo a bad commit: git reset --soft</h2>
+        <p>Wrong commit message, forgot to add a file, and you only want to undo the commit while keeping your changes:</p>
+        <pre><code class="language-bash">git reset --soft HEAD~1   <span class="cm"># undo the last commit; all changes go back to the staging area</span></code></pre>
+        <blockquote>Mnemonic: --soft keeps changes, --mixed clears the index, --hard wipes everything (careful!).</blockquote>
+
+        <h2>2. Deleted a branch by accident: recover it with git reflog</h2>
+        <p>Don't panic — <code>reflog</code> records every move of HEAD:</p>
+        <pre><code class="language-bash">git reflog
+<span class="cm"># 3f2a1c4 (HEAD -> main) HEAD@{0}: reset: moving to HEAD~1</span>
+<span class="cm"># 9d8e7f6 HEAD@{1}: commit: fix login-timeout edge case   &lt;- the commit you want</span>
+
+git branch recovered 9d8e7f6   <span class="cm"># rebuild a branch starting from that commit</span></code></pre>
+
+        <h2>3. Shelve work-in-progress to fight a fire: git stash</h2>
+        <p>Production is down and you need to switch branches right now, but your current work is half done:</p>
+        <pre><code class="language-bash">git stash push -m "wip: export feature"
+git checkout hotfix/login-500
+<span class="cm"># ...after fixing the bug, come back...</span>
+git checkout feature/export
+git stash pop   <span class="cm"># changes return to the working tree untouched</span></code></pre>
+
+        <h2>4. Selective merging: git cherry-pick</h2>
+        <p>To bring over a single commit from another branch without merging the whole thing:</p>
+        <pre><code class="language-bash">git cherry-pick 9d8e7f6   <span class="cm"># apply that commit onto the current branch</span></code></pre>
+
+        <h2>5. The ultimate undo: git revert</h2>
+        <p>For commits already pushed to the remote, don't reset (it rewrites history) — generate a reverse commit instead:</p>
+        <pre><code class="language-bash">git revert HEAD   <span class="cm"># safely undo the last commit; push as usual</span></code></pre>
+
+        <h2>Summary</h2>
+        <ul>
+          <li>Bad local commit: the <code>reset</code> family</li>
+          <li>Bad pushed commit: <code>revert</code></li>
+          <li>Everything gone: try <code>reflog</code> first — Git almost never truly loses data</li>
+        </ul>
+        <p>Bookmark this one — you'll need one of these commands eventually.</p>
+      </div>
+
+      <div class="post-comments">
+        <h3>Comments (23)</h3>
+        <div class="c"><b>keyboard_at_4am</b><span>2 hours ago</span><br>Used reflog last week to recover three days of work. This article should have come out a week earlier!</div>
+        <div class="c"><b>sarah_codes</b><span>5 hours ago</span><br>The cherry-pick one is such a daily driver, thanks for putting these together.</div>
+        <div class="c"><b>freebug2020</b><span>yesterday</span><br>Suggestion for a follow-up: after an accidental rm -rf... (not really)</div>
+      </div>
+    </article>
+  </main>
+
+  <aside class="sidebar">
+    <div>
+      <h4>🔥 Recommended</h4>
+      <ul>
+        <li>· Docker in one hour: run your first container</li>
+        <li>· 10 classic cases where MySQL indexes stop working</li>
+        <li>· A minimal Nginx guide for frontend devs</li>
+        <li>· Redis caching pitfalls: penetration / breakdown / avalanche</li>
+      </ul>
+    </div>
+    <div class="ad-card">
+      <h4>📢 Advertisement</h4>
+      <div class="box">Cloud server · 2 vCPU 4 GB<br>first year $19<br><b>Buy now →</b></div>
+    </div>
+    <div>
+      <h4>Tags</h4>
+      <div class="tags"><a href="#">Git</a><a href="#">Tooling</a><a href="#">Productivity</a><a href="#">Backend</a><a href="#">Version Control</a></div>
+    </div>
+  </aside>
+</div>
+</body>
+</html>

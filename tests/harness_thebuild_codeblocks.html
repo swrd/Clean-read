@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>All Your GUCs in a Row: log_lock_waits and log_lock_failures — The Build</title>
+    
+    <meta property="og:title" content="All Your GUCs in a Row: log_lock_waits and log_lock_failures">
+    <meta property="og:description" content="log_lock_waits is the cheapest lock-contention detector PostgreSQL ships, and through version 18 it is off by default. Turn it on. PostgreSQL 19 will do it for ">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://thebuild.com/blog/all-your-gucs-in-a-row-log_lock_waits-and-log_lock_failures/">
+    <meta property="article:published_time" content="2026-09-03T18:00:00-07:00">
+    <meta property="article:modified_time" content="2026-09-03T18:00:04.112344-07:00">
+    
+      <meta property="article:section" content="PostgreSQL">
+    
+    <meta property="og:image" content="https://thebuild.com/media/media/d270b11ccca64cfaab1ebbfbae6d8582.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="All Your GUCs in a Row: log_lock_waits and log_lock_failures">
+    <meta name="twitter:description" content="log_lock_waits is the cheapest lock-contention detector PostgreSQL ships, and through version 18 it is off by default. Turn it on. PostgreSQL 19 will do it for ">
+
+    <link rel="canonical" href="https://thebuild.com/blog/all-your-gucs-in-a-row-log_lock_waits-and-log_lock_failures/">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    
+    <link rel="modulepreload"
+          href="https://cdn.jsdelivr.net/npm/mermaid@11.14.0/dist/mermaid.esm.min.mjs"
+          integrity="sha384-QKnqrMjp4QCSqR5R2H+rXW8780iTNp7Y3mwQOMdlAZhMePrlb/UxZJYF+Mqf+kUw"
+          crossorigin="anonymous">
+    
+    <script>(function(){var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t);})();</script>
+    <link rel="stylesheet" href="thebuild_style.css">
+    <link rel="alternate" type="application/rss+xml" title="The Build" href="/blog/feed/">
+    
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 0.5l1.9 5.6 5.6 1.9-5.6 1.9-1.9 5.6-1.9-5.6-5.6-1.9 5.6-1.9z' fill='%23C04A1F'/%3E%3C/svg%3E">
+<script>window.chrome={runtime:{onMessage:{addListener(fn){window.__crListener=fn;}}}};window.__crToggle=function(){window.__crListener({type:"CLEAN_READ_TOGGLE"},null,function(){});};</script>
+<link rel="stylesheet" href="../styles/clean.css?v=tb6">
+<link rel="stylesheet" href="../styles/content.css?v=tb2">
+<link rel="stylesheet" href="../styles/highlight-github.css">
+<script src="../lib/readability.js"></script>
+<script src="../lib/highlight.min.js"></script>
+<script src="../content.js?v=tb6"></script>
+</head>
+<body>
+    <div class="top-bar"></div>
+    <header class="site-header">
+        <nav>
+            <a href="/blog/" class="site-name">The Build</a>
+            <div class="site-nav">
+                
+                <a href="/blog/search/">search</a>
+                <a href="/blog/feed/">rss</a>
+                <button class="theme-toggle" id="theme-toggle" aria-label="Toggle dark mode" title="Toggle dark mode">☀</button>
+            </div>
+        </nav>
+    </header>
+    <div class="header-rule"><hr></div>
+    <main>
+        
+
+
+
+
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "All Your GUCs in a Row: log_lock_waits and log_lock_failures",
+    "datePublished": "2026-09-03T18:00:00-07:00",
+    "dateModified": "2026-09-03T18:00:04.112344-07:00",
+    "description": "log_lock_waits is the cheapest lock\u002Dcontention detector PostgreSQL ships, and through version 18 it is off by default. Turn it on. PostgreSQL 19 will do it for ",
+    "image": "https://thebuild.com/media/media/d270b11ccca64cfaab1ebbfbae6d8582.png",
+    "author": {
+        "@type": "Person",
+        "name": "Christophe Pettus"
+    },
+    "publisher": {
+        "@type": "Organization",
+        "name": "PGX",
+        "url": "https://pgexperts.com"
+    },
+    "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://thebuild.com/blog/all-your-gucs-in-a-row-log_lock_waits-and-log_lock_failures/"
+    }
+}
+</script>
+
+
+<article>
+    <header class="post-header">
+        <div class="post-meta-line">
+            <time datetime="2026-09-03">2026-09-03</time>
+            <span class="reading-time">4 min</span>
+        </div>
+        
+        <div class="post-categories">
+            <a href="/blog/category/postgresql/">PostgreSQL</a>
+        </div>
+        
+        
+        <h1>All Your GUCs in a Row: <code>log_lock_waits</code> and <code>log_lock_failures</code></h1>
+    </header>
+    
+    
+    <div class="post-content">
+        <img src="/media/media/d270b11ccca64cfaab1ebbfbae6d8582.png" alt="Duck wearing a wristwatch stands in front of a wooden log cabin door with multiple padlocks, other log buildings visible in background." class="post-image">
+        
+        
+        
+        
+        
+        <p><code>log_lock_waits</code> is the cheapest lock-contention detector PostgreSQL ships, and through version 18 it is off by default. Turn it on. PostgreSQL 19 will do it for you.</p>
+<p>The mechanism is borrowed rather than built. When a backend has to sleep on a heavyweight lock (a row, a relation, a transaction ID, an advisory lock), it arms a timer for <a href="./deadlock_timeout"><code>deadlock_timeout</code></a>, one second by default, and when that timer fires it wakes up to run the deadlock detector. With <code>log_lock_waits</code> on, the same wakeup also writes a line to the log:</p>
+<div class="code-block"><div class="code-block-header"><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code><table><tr><td class="line-num">1</td><td class="line-content">LOG:  process 557 still waiting for ShareLock on transaction 793 after 200.070 ms</td></tr>
+<tr><td class="line-num">2</td><td class="line-content">DETAIL:  Process holding the lock: 556. Wait queue: 557.</td></tr>
+<tr><td class="line-num">3</td><td class="line-content">CONTEXT:  while updating tuple (0,10) in relation "users"</td></tr>
+<tr><td class="line-num">4</td><td class="line-content">STATEMENT:  update users set note='b' where id=1</td></tr></table></code></pre></div>
+<p>The DETAIL is the reason to want this: the PID that is holding the lock and the queue behind it, which is the fact you would otherwise have to catch live with <code>pg_blocking_pids()</code> while the wait was still happening. When the lock finally arrives, a second line reports the total:</p>
+<div class="code-block"><div class="code-block-header"><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code><table><tr><td class="line-num">1</td><td class="line-content">LOG:  process 557 acquired ShareLock on transaction 793 after 799.733 ms</td></tr></table></code></pre></div>
+<p>That second line carries the number you care about. The first one only tells you a wait crossed the threshold; the second tells you how bad it got. Row-lock waits get a CONTEXT line naming the tuple and table; relation-lock waits name the relation by OID (<code>relation 16397 of database 5</code>), so keep <code>::regclass</code> handy.</p>
+<p>The default is <code>off</code> and the context is <code>superuser</code>. The parameter has existed since 8.3, the holder-and-queue DETAIL since 9.4, and in 19 (currently at beta 3) the default becomes <code>on</code>, on the reasoning that a second stuck behind a lock is almost always worth a log entry. I have been saying that for years; it is nice to have the project agree.</p>
+<h2>One timer, two jobs</h2>
+<p>There is no separate threshold. The wait has to exceed <code>deadlock_timeout</code>, because the timer that fires the deadlock check is the timer that fires the log message, and when the project flipped the default for 19 it considered adding a second one and declined. (<code>log_recovery_conflict_waits</code>, the standby’s version of this, hangs off the same timer.) So if you lower <code>deadlock_timeout</code> to see shorter waits you are also running the deadlock detector more often, which is not free on a busy system; the docs’ advice to leave it at a second is sound, and <code>200ms</code> is a debugging setting, not a production one.</p>
+<p><code>deadlock_timeout</code> is <code>superuser</code> context, and the comment in the source says why: “This is PGC_SUSET to prevent hiding from log_lock_waits.” A user who could raise it could make their own waits invisible. That is the whole reason a lock-manager knob has a logging-grade privilege requirement.</p>
+<p>Two interactions with <a href="./lock_timeout"><code>lock_timeout</code></a>. If <code>lock_timeout</code> is shorter than <code>deadlock_timeout</code>, the statement is cancelled before the timer fires and <code>log_lock_waits</code> never says a word; all you get is the <code>canceling statement due to lock timeout</code> error, which is logged anyway. If it is longer, you get the <code>still waiting</code> line and then the cancellation, and no <code>acquired</code> line, because nothing was acquired. And a deadlock, with this on, logs <code>detected deadlock while waiting for ...</code> from the victim a moment before the familiar <code>deadlock detected</code> error, while the survivor logs an <code>acquired</code>.</p>
+<p>The cost is close to nothing. The message is only generated for a wait that has already lasted a second; you were already slow. On a badly contended system it can be chatty, and that is the system where you need it most.</p>
+<h2>The one that refuses to wait</h2>
+<p>New in 18, default <code>off</code>, <code>superuser</code>. It covers the other outcome: not a wait that took too long, but an attempt that refused to wait at all. When <code>SELECT ... FOR UPDATE NOWAIT</code> (or <code>FOR SHARE NOWAIT</code>) hits a locked row, the client gets <code>could not obtain lock on row in relation "users"</code> and nothing else; the error does not say who has the row. With this on, the log does:</p>
+<div class="code-block"><div class="code-block-header"><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code><table><tr><td class="line-num">1</td><td class="line-content">LOG:  process 571 could not obtain ShareLock on transaction 802</td></tr>
+<tr><td class="line-num">2</td><td class="line-content">DETAIL:  Process holding the lock: 570, Wait queue: .</td></tr>
+<tr><td class="line-num">3</td><td class="line-content">STATEMENT:  select * from users where id=1 for update nowait</td></tr>
+<tr><td class="line-num">4</td><td class="line-content">ERROR:  could not obtain lock on row in relation "users"</td></tr></table></code></pre></div>
+<p>(The empty wait queue renders as <code>Wait queue: .</code>, which is either a bug or a very small joke.)</p>
+<p>The scope is narrow and the docs say so: row-level <code>NOWAIT</code> only. <code>LOCK TABLE ... NOWAIT</code> fails with the same shape of error and logs nothing extra. <code>lock_timeout</code> cancellations are not “failures” in this sense and are not covered. <code>SKIP LOCKED</code> never fails, so there is nothing to log. The plumbing underneath (a <code>logLockFailure</code> flag on the lock-acquisition path) is general; only the row-lock callers pass it.</p>
+<p>If your application uses <code>NOWAIT</code> on rows and its failures are a recurring mystery, this is the answer, after the fact, without the race of querying <code>pg_locks</code> from inside the exception handler. If your application uses <code>NOWAIT</code> as a polling primitive in a hot loop, this will log every miss, and the fix is <code>SKIP LOCKED</code>, not a logging setting. Otherwise it is inert: it costs nothing until something fails, and when something fails you want to know who.</p>
+<p><code>log_lock_waits = on</code> everywhere, on every supported version, today. <code>log_lock_failures = on</code> on 18 unless you know your application polls with <code>NOWAIT</code>. Leave <code>deadlock_timeout</code> alone.</p>
+    </div>
+</article>
+
+
+<section class="related-posts">
+    <h2>Related</h2>
+    <ul>
+        
+        <li><a href="/blog/all-your-gucs-in-a-row-deadlocktimeout/">All Your GUCs in a Row: <code>deadlock_timeout</code></a></li>
+        
+        <li><a href="/blog/all-your-gucs-in-a-row-lock_timeout/">All Your GUCs in a Row: <code>lock_timeout</code></a></li>
+        
+        <li><a href="/blog/sixteen-locks-ought-to-be-enough-for-anybody/">Sixteen Locks Ought to Be Enough for Anybody</a></li>
+        
+    </ul>
+</section>
+
+
+
+<nav class="prev-next">
+    <div class="prev-post">
+        
+        <span class="nav-label">← Older</span>
+        <a href="/blog/all-your-gucs-in-a-row-log_replication_commands/">All Your GUCs in a Row: <code>log_replication_commands</code></a>
+        
+    </div>
+    <div class="next-post">
+        
+        <span class="nav-label">Newer →</span>
+        <a href="/blog/all-your-gucs-in-a-row-log_startup_progress_interval-and-log_recovery_conflict_waits/">All Your GUCs in a Row: <code>log_startup_progress_interval</code> and <code>log_recovery_conflict_waits</code></a>
+        
+    </div>
+</nav>
+
+
+
+
+
+
+<section class="giscus-comments">
+    
+</section>
+
+
+    </main>
+    <footer class="site-footer">
+        <p class="bio"><a href="mailto:xof@thebuild.com">Christophe Pettus</a> · <a href="https://pgexperts.com">PGX</a></p>
+    </footer>
+    
+    
+    
+    <script>
+    (function() {
+        var toggle = document.getElementById('theme-toggle');
+        var html = document.documentElement;
+
+        updateIcon();
+
+        toggle.addEventListener('click', function() {
+            var current = html.getAttribute('data-theme');
+            var isDark;
+            if (current === 'dark') {
+                html.setAttribute('data-theme', 'light');
+                isDark = false;
+            } else if (current === 'light') {
+                html.setAttribute('data-theme', 'dark');
+                isDark = true;
+            } else {
+                isDark = !window.matchMedia('(prefers-color-scheme: dark)').matches;
+                html.setAttribute('data-theme', isDark ? 'dark' : 'light');
+            }
+            localStorage.setItem('theme', html.getAttribute('data-theme'));
+            updateIcon();
+            updateGiscus(isDark);
+            updateMermaid(isDark);
+        });
+
+        function updateIcon() {
+            var theme = html.getAttribute('data-theme');
+            var isDark;
+            if (theme === 'dark') isDark = true;
+            else if (theme === 'light') isDark = false;
+            else isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            toggle.textContent = isDark ? '\u2600' : '\u263E';
+        }
+
+        function updateGiscus(isDark) {
+            var giscusFrame = document.querySelector('iframe.giscus-frame');
+            if (giscusFrame) {
+                giscusFrame.contentWindow.postMessage(
+                    { giscus: { setConfig: { theme: isDark ? 'dark' : 'light' } } },
+                    'https://giscus.app'
+                );
+            }
+        }
+
+        function updateMermaid(isDark) {
+            if (!window.mermaid) return;
+            var nodes = document.querySelectorAll('.mermaid');
+            if (!nodes.length) return;
+            nodes.forEach(function(n) {
+                var src = n.getAttribute('data-source');
+                if (src !== null) {
+                    n.textContent = src;
+                    n.removeAttribute('data-processed');
+                }
+            });
+            window.mermaid.initialize({ startOnLoad: false, theme: isDark ? 'dark' : 'default', securityLevel: 'strict' });
+            window.mermaid.run();
+        }
+
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', updateIcon);
+    })();
+    </script>
+    
+    <script>
+    function copyCode(btn) {
+        var block = btn.closest('.code-block');
+        var cells = block.querySelectorAll('.line-content');
+        var text = Array.from(cells).map(function(c) { return c.textContent; }).join('\n');
+        navigator.clipboard.writeText(text).then(function() {
+            btn.textContent = 'Copied';
+            btn.classList.add('copied');
+            setTimeout(function() { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+        });
+    }
+    </script>
+</body>
+</html>

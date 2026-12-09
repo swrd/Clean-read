@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>开源一个c实现的Android/Java反编译器 · 清爽阅读版</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #f5f6f8;
+    font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
+    color: #2c3e50;
+    line-height: 1.95;
+    padding: 40px 16px 64px;
+  }
+  article {
+    max-width: 880px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 14px;
+    padding: 44px 52px;
+    box-shadow: 0 2px 14px rgba(15, 23, 42, .07);
+  }
+  h1 { font-size: 26px; line-height: 1.5; margin-bottom: 14px; color: #1e293b; }
+  .meta { font-size: 13.5px; color: #94a3b8; margin-bottom: 28px; }
+  .meta a { color: #2563eb; text-decoration: none; }
+  h3 { font-size: 19px; margin: 34px 0 12px; color: #1e293b; }
+  p { margin: 12px 0; }
+  ul { margin: 10px 0 10px 28px; }
+  li { margin: 4px 0; }
+  a { color: #2563eb; }
+  code.inline {
+    background: #eef2f7; border-radius: 4px; padding: 1px 6px;
+    font-family: Consolas, Menlo, monospace; font-size: 13.5px; color: #b3556e;
+  }
+  pre {
+    background: #1e293b;
+    color: #e2e8f0;
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 14px 0;
+    overflow-x: auto;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, .22);
+    font-family: Consolas, "Cascadia Mono", Menlo, monospace;
+    font-size: 14px;
+    line-height: 1.75;
+    white-space: pre;
+  }
+  pre .cm { color: #7c8db0; }
+  .note {
+    background: #fffbeb;
+    border-left: 4px solid #f59e0b;
+    border-radius: 0 8px 8px 0;
+    padding: 14px 18px;
+    font-size: 14.5px;
+    color: #92400e;
+    margin: 18px 0;
+  }
+  .note ul { margin: 6px 0 0 22px; }
+  .note li { margin: 3px 0; }
+  footer { max-width: 880px; margin: 26px auto 0; text-align: center; font-size: 13px; color: #94a3b8; }
+</style>
+</head>
+<body>
+<article>
+  <h1>开源一个c实现的Android/Java反编译器</h1>
+  <div class="meta">
+    作者：<a href="https://www.zhihu.com/people/fei-me">trigger（程序员一枚）</a> ·
+    发布于 2025-06-16 14:36 ·
+    <a href="https://zhuanlan.zhihu.com/p/1917952074089497618">知乎原文链接</a> ·
+    本页为格式修复后的阅读版，正文内容与原文一致
+  </div>
+
+  <p>项目地址：<a href="https://github.com/neocanable/garlic">https://github.com/neocanable/garlic</a></p>
+  <p><strong>Garlic decompiler</strong> —— 用 C 语言实现的 Android/Java 反编译器。</p>
+
+  <h3>功能</h3>
+  <ul>
+    <li>反编译 apk 文件</li>
+    <li>反编译 dex 文件</li>
+    <li>反编译 class 文件</li>
+    <li>反编译 jar 文件</li>
+    <li>反编译 war 文件</li>
+  </ul>
+
+  <h3>编译</h3>
+  <p>编译环境：cmake 版本 &gt;= 3.26。没有其它依赖。</p>
+  <pre>git clone https://github.com/neocanable/garlic.git
+cd garlic
+cmake -B build
+cmake --build build
+./build/garlic</pre>
+
+  <h3>使用方法</h3>
+  <ul>
+    <li><strong>反编译 apk</strong></li>
+  </ul>
+  <pre>garlic /path/to/android.apk
+garlic /path/to/android.apk -o /path/to/save  <span class="cm"># -o 选项是源码输出的目录</span>
+garlic /path/to/android.apk -t 5              <span class="cm"># -t 选项是线程数量, 默认是4</span></pre>
+
+  <ul>
+    <li><strong>反编译 dex</strong></li>
+  </ul>
+  <pre>garlic /path/to/classes.dex
+garlic /path/to/classes.dex -o /path/to/save  <span class="cm"># -o 选项是源码输出的目录</span>
+garlic /path/to/classes.dex -t 5              <span class="cm"># -t 选项是线程数量, 默认是4</span></pre>
+
+  <ul>
+    <li><strong>反编译 .class 文件</strong>：默认输出是 stdout</li>
+  </ul>
+  <pre>garlic /path/to/jvm.class</pre>
+
+  <ul>
+    <li><strong>反编译 jar 文件</strong></li>
+  </ul>
+  <pre>garlic /path/to/file.jar
+garlic /path/to/file.jar -o /path/to/save  <span class="cm"># -o 选项是源码输出的目录</span>
+garlic /path/to/file.jar -t 4              <span class="cm"># -t 选项是线程数量, 默认是4</span></pre>
+  <p>没有指定输出目录情况下，默认输出目录是 jar 的同级目录。</p>
+
+  <ul>
+    <li><strong>javap</strong>：像 javap，比 javap 快一些，关闭了 LineNumber 和 StackMapTable 属性输出。</li>
+  </ul>
+  <pre>garlic /path/to/jvm.class -p</pre>
+
+  <ul>
+    <li><strong>dexdump</strong></li>
+  </ul>
+  <pre>garlic /path/to/dalvik.dex -p</pre>
+
+  <h3>速度</h3>
+  <p>反编译最新（2025-06-16）的微信，200M+ 大小，19万+ 个类，需要 12 秒左右，默认 4 线程。</p>
+  <pre>garlic ~/wechat/wechat.apk
+[Garlic] APK file analysis
+File     : ~/wechat/wechat.apk
+Save to  : ~/wechat/wechat_apk
+Thread   : 4
+Progress : 192538 (192538)
+[Done]</pre>
+  <p>hyperfine 测试微信：</p>
+  <pre>$ hyperfine "garlic ~/wechat/wechat.apk"
+Benchmark 1: garlic ~/wechat/wechat.apk
+  Time (mean ± σ):   11.502 s ±  0.105 s    [User: 31.803 s, System: 10.588 s]
+  Range (min … max): 11.373 s … 11.774 s    10 runs</pre>
+
+  <h3>原文格式问题与修复对照</h3>
+  <div class="note">
+    以下错乱存在于知乎页面原文本身（与是否登录无关），本页已修复：
+    <ul>
+      <li>「反编译 apk / dex / jar」三个代码块末尾残留孤立的 <code class="inline">```</code>（Markdown 代码围栏泄漏），已删除；</li>
+      <li>javap 示例命令开头的 <code class="inline">sh</code> 是泄漏的语言标记，已移除；</li>
+      <li>「反编译 jar 文件」一节中，说明文字「没有制定输出目录情况下…」被吞进代码块，已移回正文（原文"制定"疑为"指定"笔误，本页已按语义修正）；</li>
+      <li>「速度」一节中，运行输出与 hyperfine 基准测试混在一个代码块里、"hyperfine测试微信"也写在代码块内，已拆分并移出代码块；</li>
+      <li>各代码块行尾多余空格与空行已清理。</li>
+    </ul>
+  </div>
+</article>
+<footer>清爽阅读版 · 整理自知乎专栏，内容版权归原作者所有</footer>
+</body>
+</html>
