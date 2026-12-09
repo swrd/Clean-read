@@ -1,5 +1,14 @@
 # 净化阅读 (Clean Read)
 
+<div align="center">
+  <a href="https://chromewebstore.google.com/detail/%E5%87%80%E5%8C%96%E9%98%85%E8%AF%BB-clean-read/nniclgmhjbbnkoneololigbplbnjaaoe"><img src="store-assets/promo-marquee-1400x560.png" alt="净化阅读 Clean Read" width="700"/></a>
+  <p>
+    <a href="https://chromewebstore.google.com/detail/%E5%87%80%E5%8C%96%E9%98%85%E8%AF%BB-clean-read/nniclgmhjbbnkoneololigbplbnjaaoe"><img src="https://img.shields.io/chrome-web-store/v/nniclgmhjbbnkoneololigbplbnjaaoe?label=%E5%87%80%E5%8C%96%E9%98%85%E8%AF%BB&logo=googlechrome&logoColor=white" alt="Chrome Web Store 版本"/></a>
+    <a href="https://chromewebstore.google.com/detail/%E5%87%80%E5%8C%96%E9%98%85%E8%AF%BB-clean-read/nniclgmhjbbnkoneololigbplbnjaaoe"><img src="https://img.shields.io/chrome-web-store/users/nniclgmhjbbnkoneololigbplbnjaaoe" alt="Chrome Web Store 用户数"/></a>
+    <a href="https://chromewebstore.google.com/detail/%E5%87%80%E5%8C%96%E9%98%85%E8%AF%BB-clean-read/nniclgmhjbbnkoneololigbplbnjaaoe"><img src="https://img.shields.io/chrome-web-store/rating/nniclgmhjbbnkoneololigbplbnjaaoe" alt="Chrome Web Store 评分"/></a>
+  </p>
+</div>
+
 一个为**技术博客/文档**打造的 Chrome 净化阅读插件。
 
 专门解决现有净化插件的两个核心痛点：
@@ -15,7 +24,17 @@
 
 ---
 
-## 安装方式（开发者模式）
+## 安装方式
+
+### 方式一：Chrome 应用商店（推荐）
+
+直接访问商店页面，点击 **"添加至 Chrome"** 即可：
+
+**[Chrome 应用商店 · 净化阅读 Clean Read](https://chromewebstore.google.com/detail/%E5%87%80%E5%8C%96%E9%98%85%E8%AF%BB-clean-read/nniclgmhjbbnkoneololigbplbnjaaoe)**
+
+商店安装的版本自动更新；同样适用于 Edge、Arc、Brave 等所有 Chromium 内核浏览器（直接访问上述链接安装）。
+
+### 方式二：开发者模式加载源码
 
 1. 打开 Chrome，访问 `chrome://extensions/`
 2. 右上角打开 **"开发者模式"** 开关
@@ -23,7 +42,7 @@
 4. 选择本项目根目录 `clean_read/`
 5. 工具栏出现 📖 图标即安装成功
 
-> 也适用于 Edge (`edge://extensions/`)、Arc、Brave 等所有 Chromium 内核浏览器。
+> 开发者模式适合参与开发/调试；日常使用建议走商店安装。
 
 ---
 
@@ -41,10 +60,20 @@
 - 右下角出现蓝色悬浮球 📖：悬停（或点击）展开面板，可调字号、正文宽度（旁白）与退出
 - 进入/退出净化均**保留当前阅读位置**：净化前读到哪，净化后从哪继续，不会跳回顶部
 
+| 净化前：导航 / 侧栏 / 广告层层干扰 | 净化后：只剩标题与正文 |
+|:---:|:---:|
+| ![净化前](store-assets/screenshot-1-before.png) | ![净化后](store-assets/screenshot-2-after.png) |
+
+悬浮球面板：调字号、调宽度、翻译、导出 Markdown、退出阅读，都在这里：
+
+<p align="center"><img src="store-assets/screenshot-5-panel.png" width="49%" alt="悬浮球面板"/></p>
+
 ### 代码块交互
 - 鼠标悬停到任意代码块 → 右上角浮现「复制」按钮
 - 点击 → 复制完整代码（保留原始缩进、换行），按钮变为「已复制 ✓」
 - 1.5 秒后自动恢复
+
+<p align="center"><img src="store-assets/screenshot-4-code.png" width="49%" alt="代码块高亮与复制按钮"/></p>
 
 ### 导出 Markdown
 - 净化模式下展开右下角悬浮球面板 → 点「⬇ 导出 Markdown」
@@ -56,11 +85,15 @@
 - 文件名取正文主标题（自动去除文件系统非法字符）
 - **始终只导出原文**：翻译开启与否不影响导出内容
 
+<p align="center"><img src="store-assets/screenshot-7-export.png" width="70%" alt="导出的 Markdown 文件"/></p>
+
 ---
 
 ## 双语翻译（v1.0.29+）
 
 净化阅读模式下，把正文翻译成目标语言，**译文插在原文下方**（双语对照，沉浸式翻译的经典模式），且只在阅读视图内生效——与沉浸式翻译等其他翻译插件互不干扰。
+
+<p align="center"><img src="store-assets/screenshot-3-translate.png" width="49%" alt="双语对照翻译"/></p>
 
 ### 触发方式
 - 悬浮球面板 → **「译 翻译」** 按钮；翻译中显示进度（`翻译中 12/58…`），完成后按钮变「↩ 恢复原文」，再点一次即摘除全部译文
@@ -89,6 +122,8 @@
 ### 翻译设置
 - 悬浮球面板 → **「⚙ 翻译设置」**：引擎、目标语言（默认简体中文，可选繁中/英/日/韩/法/德/西/俄/葡）、自动翻译开关、DeepL/LLM 配置
 - 设置全局生效（不再按站点隔离）；API Key 只存本机 `chrome.storage.local`，**不进浏览器账号云同步**
+
+<p align="center"><img src="store-assets/screenshot-6-settings.png" width="49%" alt="翻译设置"/></p>
 
 ### 权限说明（重要）
 翻译需要向翻译服务发起跨域请求。本插件**安装/更新时不新增任何权限警告**：翻译接口域名走 `optional_host_permissions` **运行时按需授权**——首次点「翻译」时会自动打开一个**授权页**（新标签页），列出当前引擎要访问的接口域名（如谷歌引擎的 `translate.googleapis.com`），点击「授权并继续翻译」后授权页自动关闭、回到文章自动继续翻译。只授权当前使用的引擎域名，拒绝则不会发起任何请求；授权可随时在 Chrome 扩展管理页撤销。
